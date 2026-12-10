@@ -1,6 +1,8 @@
 process.env.DATABASE_URL ??= 'postgresql://personal_projects:local_password@localhost:5432/personal_projects?schema=public';
 const request = require('supertest');
 const { randomUUID } = require('node:crypto');
+const { unlink } = require('node:fs/promises');
+const { resolve } = require('node:path');
 const { hashPassword } = require('../dist/auth/password.js');
 const { NestFactory } = require('@nestjs/core');
 const { ValidationPipe } = require('@nestjs/common');
@@ -18,6 +20,7 @@ let testInquiryId;
 let adminUserId;
 let managerUserId;
 let staffToken;
+let testImage;
 
 beforeAll(async () => {
   app = await NestFactory.create(AppModule, { logger: false });
@@ -38,6 +41,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  if (testImage) { await db.galleryImage.delete({ where: { id: testImage.id } }); await unlink(resolve(__dirname, '../../uploads/restaurant', testImage.fileName)); }
   if (testDishId) await db.dish.delete({ where: { id: testDishId } });
   if (testCategoryId) await db.menuCategory.delete({ where: { id: testCategoryId } });
   if (testInquiryId) await db.contactInquiry.delete({ where: { id: testInquiryId } });
@@ -69,9 +73,19 @@ describe('restaurant API with PostgreSQL', () => {
     testDishId = dish.body.id;
     const menu = await request(server).get('/api/restaurant/menu?q=Test dish').expect(200);
     expect(menu.body.some((item) => item.id === testDishId)).toBe(true);
+    const detail = await request(server).get(`/api/restaurant/menu/${dish.body.slug}`).expect(200);
+    expect(detail.body.id).toBe(testDishId);
     await request(server).patch(`/api/restaurant/admin/dishes/${testDishId}`).set(staff).send({ available: false }).expect(200);
     const hidden = await request(server).get('/api/restaurant/menu?q=Test dish').expect(200);
     expect(hidden.body.some((item) => item.id === testDishId)).toBe(false);
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jKX8AAAAASUVORK5CYII=', 'base64');
+    const image = await request(server).post('/api/restaurant/admin/gallery').set(staff).field('alt', 'Integration image').attach('image', png, 'test.png').expect(201);
+    testImage = image.body;
+    const gallery = await request(server).get('/api/restaurant/gallery').expect(200);
+    expect(gallery.body.some((item) => item.id === testImage.id)).toBe(true);
+    await request(server).get(`/api/restaurant/gallery/${testImage.id}/file`).expect(200).expect('Content-Type', /image\/png/);
+    await request(server).patch(`/api/restaurant/admin/gallery/${testImage.id}`).set(staff).send({ visible: false }).expect(200);
+    await request(server).get(`/api/restaurant/gallery/${testImage.id}/file`).expect(404);
     const inquiry = await request(server).post('/api/restaurant/inquiries').send({ name: 'Guest', email: 'guest@example.com', message: 'Could you tell me about private dining?' }).expect(201);
     testInquiryId = inquiry.body.id;
     const stored = await db.contactInquiry.findUnique({ where: { id: testInquiryId } });

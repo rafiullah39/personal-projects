@@ -8,6 +8,9 @@ All paths are prefixed with `/api/restaurant`. JSON requests use `Content-Type: 
 | --- | --- | --- |
 | GET | `/menu?q=&category=` | Available dishes, optionally filtered |
 | GET | `/hours` | Configured weekly opening hours |
+| GET | `/menu/:slug` | Available dish details |
+| GET | `/gallery` | Visible gallery images |
+| GET | `/gallery/:id/file` | Gallery image bytes |
 | POST | `/reservations` | Create a reservation; returns ID, status, start time, and one-time management token |
 | POST | `/reservations/manage` | Look up a reservation with `{ "token": "..." }` |
 | POST | `/reservations/cancel` | Cancel an active reservation with `{ "token": "..." }` |
@@ -23,13 +26,16 @@ Staff log in with `POST /api/staff/auth/login` using `email` and `password`. The
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| POST | `/admin/categories` | Create category |
+| POST | `/admin/categories` | Create category (ADMIN only) |
 | POST | `/admin/dishes` | Create dish |
 | PATCH | `/admin/dishes/:id` | Change name, description, price, or availability |
-| POST | `/admin/hours` | Upsert one weekday's hours |
+| POST | `/admin/hours` | Upsert one weekday's hours (ADMIN only) |
+| GET | `/admin/gallery` | List all uploaded images |
+| POST | `/admin/gallery` | Upload PNG, JPEG, or WebP image (multipart `image` and `alt`, 5 MB maximum) |
+| PATCH | `/admin/gallery/:id` | Set image `visible` boolean |
 | GET | `/admin/reservations` | First 100 reservations by start time |
 | PATCH | `/admin/reservations/:id` | Update reservation status |
 | GET | `/admin/inquiries` | Latest 100 inquiries |
 | PATCH | `/admin/inquiries/:id/resolve` | Mark inquiry resolved |
 
-Staff account administration, password recovery, pagination, image upload, login rate limits, and audit logging are still pending.
+Staff account administration, password recovery, pagination, production image storage, login rate limits, and audit logging are still pending.

@@ -95,3 +95,13 @@ model StaffSession {
   createdAt DateTime  @default(now())
   @@index([userId, expiresAt])
 }
+
+model GalleryImage {
+  id        String   @id @default(cuid())
+  fileName  String   @unique
+  mimeType  String
+  alt       String
+  visible   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  @@index([visible, createdAt])
+}

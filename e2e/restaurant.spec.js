@@ -27,3 +27,47 @@ test('guest can view the site and staff workspace is protected', async ({ page }
   await expect(page.getByRole('heading', { name: 'Reservations' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
+
+test('guest inquiry and reservation are persisted and manageable', async ({ page, request }) => {
+  const email = `guest-${randomUUID()}@example.com`;
+  const date = new Date(Date.now() + 40 * 24 * 60 * 60 * 1000);
+  date.setUTCHours(18, 0, 0, 0);
+  const dayOfWeek = date.getUTCDay();
+  const previous = await db.openingHours.findUnique({ where: { dayOfWeek } });
+  const login = await request.post('http://127.0.0.1:4100/api/staff/auth/login', { data: { email: staffEmail, password: staffPassword } });
+  expect(login.ok()).toBe(true);
+  const { token } = await login.json();
+  await request.post('http://127.0.0.1:4100/api/restaurant/admin/hours', {
+    headers: { Authorization: `Bearer ${token}` }, data: { dayOfWeek, closed: false, opensAt: '17:00', closesAt: '22:00' },
+  });
+  try {
+    await page.goto('/');
+    await page.locator('#contact-form [name="name"]').fill('Browser Guest');
+    await page.locator('#contact-form [name="email"]').fill(email);
+    await page.locator('#contact-form [name="message"]').fill('Please send information about a group dinner.');
+    await page.getByRole('button', { name: /Send inquiry/ }).click();
+    await expect(page.locator('#contact-state')).toContainText('inquiry was saved');
+    expect(await db.contactInquiry.count({ where: { email } })).toBe(1);
+
+    await page.locator('#reservation-form [name="guestName"]').fill('Browser Guest');
+    await page.locator('#reservation-form [name="guestEmail"]').fill(email);
+    await page.locator('#reservation-form [name="partySize"]').fill('2');
+    await page.locator('#reservation-form [name="startsAt"]').fill(date.toISOString().slice(0, 16));
+    await page.getByRole('button', { name: /Request a table/ }).click();
+    await expect(page.locator('#reservation-state')).toContainText('Reservation saved');
+    const tokenValue = await page.locator('#manage-form [name="token"]').inputValue();
+    expect(tokenValue).toHaveLength(64);
+    expect(await db.reservation.count({ where: { guestEmail: email, status: 'PENDING' } })).toBe(1);
+    await page.getByRole('button', { name: 'Find reservation' }).click();
+    await expect(page.locator('#manage-state')).toContainText('Browser Guest');
+    page.once('dialog', (dialog) => dialog.accept());
+    await page.getByRole('button', { name: 'Cancel this reservation' }).click();
+    await expect(page.locator('#manage-state')).toContainText('Reservation cancelled');
+    expect(await db.reservation.count({ where: { guestEmail: email, status: 'CANCELLED' } })).toBe(1);
+  } finally {
+    await db.reservation.deleteMany({ where: { guestEmail: email } });
+    await db.contactInquiry.deleteMany({ where: { email } });
+    if (previous) await db.openingHours.update({ where: { dayOfWeek }, data: { opensAt: previous.opensAt, closesAt: previous.closesAt, closed: previous.closed } });
+    else await db.openingHours.delete({ where: { dayOfWeek } });
+  }
+});

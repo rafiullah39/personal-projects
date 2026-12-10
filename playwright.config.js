@@ -7,6 +7,7 @@ module.exports = defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:3100',
     browserName: 'chromium',
+    timezoneId: 'UTC',
     launchOptions: { executablePath: '/usr/bin/chromium', args: ['--no-sandbox'] },
   },
   projects: [

@@ -6,6 +6,7 @@ import { RestaurantAdminController } from './restaurant/admin.controller';
 import { StaffGuard } from './restaurant/staff.guard';
 import { AuthService } from './auth/auth.service';
 import { AuthController } from './auth/auth.controller';
+import { GalleryService } from './restaurant/gallery.service';
 
 @Controller('health')
 export class HealthController {
@@ -13,5 +14,5 @@ export class HealthController {
   check() { return { status: 'ok' }; }
 }
 
-@Module({ controllers: [HealthController, RestaurantController, RestaurantAdminController, AuthController], providers: [PrismaService, RestaurantService, StaffGuard, AuthService] })
+@Module({ controllers: [HealthController, RestaurantController, RestaurantAdminController, AuthController], providers: [PrismaService, RestaurantService, StaffGuard, AuthService, GalleryService] })
 export class AppModule {}

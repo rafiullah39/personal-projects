@@ -16,3 +16,5 @@
 - Added contact inquiries and matching database migrations.
 - Added Playwright desktop/mobile browser checks; all 4 API/unit and 2 browser checks pass.
 - Replaced shared staff token with account login, role checks, expiring sessions, sign-out, and an admin bootstrap command.
+- Added dish detail API and dialog, real gallery upload/storage and visibility controls, and public gallery rendering.
+- Added desktop/mobile end-to-end coverage for persisted inquiry, booking, lookup, and cancellation.
