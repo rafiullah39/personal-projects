@@ -105,3 +105,17 @@ model GalleryImage {
   createdAt DateTime @default(now())
   @@index([visible, createdAt])
 }
+
+model RestaurantProfile {
+  id           String   @id @default("saffron")
+  name         String
+  addressLine1 String
+  city         String
+  region       String?
+  postalCode   String?
+  countryCode  String
+  phone        String
+  email        String
+  published    Boolean  @default(false)
+  updatedAt    DateTime @updatedAt
+}

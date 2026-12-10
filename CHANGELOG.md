@@ -22,3 +22,4 @@
 - Added the ten-document Saffron product and engineering documentation package.
 - Added administrator-only staff account creation/deactivation and last-admin protection.
 - Replaced the CSS plate illustration with an optimized original food image and added guest opening-hours display.
+- Added staff-managed restaurant profile with draft/published contact details and public display only after publication.

@@ -8,6 +8,7 @@ All paths are prefixed with `/api/restaurant`. JSON requests use `Content-Type: 
 | --- | --- | --- |
 | GET | `/menu?q=&category=` | Available dishes, optionally filtered |
 | GET | `/hours` | Configured weekly opening hours |
+| GET | `/profile` | `{ profile: null }` until staff publish verified contact details |
 | GET | `/menu/:slug` | Available dish details |
 | GET | `/gallery` | Visible gallery images |
 | GET | `/gallery/:id/file` | Gallery image bytes |
@@ -32,6 +33,8 @@ Staff log in with `POST /api/staff/auth/login` using `email` and `password`. The
 | POST | `/admin/dishes` | Create dish |
 | PATCH | `/admin/dishes/:id` | Change name, description, price, or availability |
 | POST | `/admin/hours` | Upsert one weekday's hours (ADMIN only) |
+| GET | `/admin/profile` | Get draft or published business details |
+| PUT | `/admin/profile` | Upsert business details and publication status (ADMIN only) |
 | GET | `/admin/gallery` | List all uploaded images |
 | POST | `/admin/gallery` | Upload PNG, JPEG, or WebP image (multipart `image` and `alt`, 5 MB maximum) |
 | PATCH | `/admin/gallery/:id` | Set image `visible` boolean |

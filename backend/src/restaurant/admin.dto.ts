@@ -32,3 +32,15 @@ export class CreateInquiryDto {
   @IsEmail() email!: string;
   @IsString() @Length(10, 3000) message!: string;
 }
+
+export class RestaurantProfileDto {
+  @IsString() @Length(2, 100) name!: string;
+  @IsString() @Length(4, 160) addressLine1!: string;
+  @IsString() @Length(2, 100) city!: string;
+  @IsOptional() @IsString() @Length(2, 100) region?: string;
+  @IsOptional() @IsString() @Length(2, 20) postalCode?: string;
+  @Matches(/^[A-Z]{2}$/) countryCode!: string;
+  @Matches(/^\+?[0-9 ()-]{7,30}$/) phone!: string;
+  @IsEmail() email!: string;
+  @IsBoolean() published!: boolean;
+}

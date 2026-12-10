@@ -22,6 +22,8 @@ let managerUserId;
 let staffToken;
 let extraStaffId;
 let testImage;
+let priorProfile;
+let profileModified = false;
 
 beforeAll(async () => {
   app = await NestFactory.create(AppModule, { logger: false });
@@ -42,6 +44,10 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  if (profileModified) {
+    if (priorProfile) await db.restaurantProfile.update({ where: { id: 'saffron' }, data: { name: priorProfile.name, addressLine1: priorProfile.addressLine1, city: priorProfile.city, region: priorProfile.region, postalCode: priorProfile.postalCode, countryCode: priorProfile.countryCode, phone: priorProfile.phone, email: priorProfile.email, published: priorProfile.published } });
+    else await db.restaurantProfile.delete({ where: { id: 'saffron' } });
+  }
   if (testImage) { await db.galleryImage.delete({ where: { id: testImage.id } }); await unlink(resolve(__dirname, '../../uploads/restaurant', testImage.fileName)); }
   if (testDishId) await db.dish.delete({ where: { id: testDishId } });
   if (testCategoryId) await db.menuCategory.delete({ where: { id: testCategoryId } });
@@ -77,6 +83,15 @@ describe('restaurant API with PostgreSQL', () => {
     expect(extra.body.passwordHash).toBeUndefined();
     await request(server).patch(`/api/staff/users/${extraStaffId}`).set(staff).send({ active: false }).expect(200);
     await request(server).patch(`/api/staff/users/${adminUserId}`).set(staff).send({ active: false }).expect(400);
+    priorProfile = await db.restaurantProfile.findUnique({ where: { id: 'saffron' } });
+    const profile = { name: 'Saffron Test', addressLine1: '123 Test Street', city: 'Test City', countryCode: 'US', phone: '+12025550123', email: 'contact@example.com', published: false };
+    await request(server).put('/api/restaurant/admin/profile').set(staff).send(profile).expect(200);
+    profileModified = true;
+    const draft = await request(server).get('/api/restaurant/profile').expect(200);
+    expect(draft.body.profile).toBeNull();
+    await request(server).put('/api/restaurant/admin/profile').set(staff).send({ ...profile, published: true }).expect(200);
+    const publicProfile = await request(server).get('/api/restaurant/profile').expect(200);
+    expect(publicProfile.body.profile.city).toBe('Test City');
     const category = await request(server).post('/api/restaurant/admin/categories').set(staff).send({ name: `Test ${randomUUID()}` }).expect(201);
     testCategoryId = category.body.id;
     const categories = await request(server).get('/api/restaurant/admin/categories').set(staff).expect(200);

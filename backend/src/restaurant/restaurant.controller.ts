@@ -23,6 +23,9 @@ export class RestaurantController {
     return row;
   }
 
+  @Get('profile')
+  async profile() { return { profile: await this.db.restaurantProfile.findFirst({ where: { id: 'saffron', published: true } }) }; }
+
   @Get('gallery')
   galleryItems() { return this.gallery.listPublic(); }
 

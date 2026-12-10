@@ -9,7 +9,7 @@ app.innerHTML = `
   <section class="gallery-section"><p class="eyebrow">A LOOK INSIDE</p><h2>At the <em>table.</em></h2><div id="gallery-state" class="gallery-grid" aria-live="polite">Loading gallery…</div></section><dialog id="dish-dialog"><button id="close-dish" type="button" aria-label="Close dish details">×</button><div id="dish-detail"></div></dialog>
   <section id="reserve" class="reserve"><p class="eyebrow">YOUR SEAT AWAITS</p><h2>Make an evening <em>of it.</em></h2><p>Choose a time and we’ll save your request immediately.</p><form id="reservation-form" class="reservation-form"><label>Your name<input name="guestName" required minlength="2" maxlength="100" autocomplete="name"></label><label>Email<input name="guestEmail" type="email" required autocomplete="email"></label><label>Party size<input name="partySize" type="number" min="1" max="12" value="2" required></label><label>Date and time<input name="startsAt" type="datetime-local" step="1800" required></label><button type="submit">Request a table ↗</button></form><p id="reservation-state" role="status" aria-live="polite"></p><div class="manage-booking"><h3>Manage a reservation</h3><p>Enter the private management token you received when booking.</p><form id="manage-form"><label>Management token<input name="token" required minlength="64" maxlength="64" autocomplete="off"></label><button type="submit">Find reservation</button></form><div id="manage-state" role="status" aria-live="polite"></div></div></section>
   <section class="contact"><p class="eyebrow">GET IN TOUCH</p><h2>Ask us <em>anything.</em></h2><form id="contact-form" class="reservation-form"><label>Your name<input name="name" required minlength="2"></label><label>Email<input name="email" type="email" required></label><label class="message-label">Message<textarea name="message" required minlength="10"></textarea></label><button type="submit">Send inquiry ↗</button></form><p id="contact-state" role="status" aria-live="polite"></p></section>
-  <section id="visit" class="visit"><div><p class="eyebrow">PLAN YOUR VISIT</p><h2>We saved you <em>a seat.</em></h2><p>Our address and contact details will be published once verified.</p></div><div><h3>Opening hours</h3><div id="hours-state" aria-live="polite">Loading opening hours…</div></div></section><footer><div class="footer-brand">SAFFRON <span>EXPERIENCE</span></div><p>Come hungry. Leave with a story.</p><small>© ${new Date().getFullYear()} Saffron Experience</small></footer></main>`;
+  <section id="visit" class="visit"><div><p class="eyebrow">PLAN YOUR VISIT</p><h2>We saved you <em>a seat.</em></h2><div id="profile-state" aria-live="polite">Loading contact details…</div></div><div><h3>Opening hours</h3><div id="hours-state" aria-live="polite">Loading opening hours…</div></div></section><footer><div class="footer-brand">SAFFRON <span>EXPERIENCE</span></div><p>Come hungry. Leave with a story.</p><small>© ${new Date().getFullYear()} Saffron Experience</small></footer></main>`;
 
 
 const api = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
@@ -142,3 +142,15 @@ fetch(`${api}/api/restaurant/hours`).then(async (response) => {
     row.append(label, value); hoursState.append(row);
   }
 }).catch(() => { hoursState.textContent = 'Opening hours could not be loaded.'; });
+
+const profileState = document.querySelector('#profile-state');
+fetch(`${api}/api/restaurant/profile`).then(async (response) => {
+  if (!response.ok) throw new Error('Profile unavailable');
+  const { profile } = await response.json(); profileState.replaceChildren();
+  if (!profile) { profileState.textContent = 'Address and contact details will be published once verified.'; return; }
+  const address = document.createElement('p');
+  address.textContent = [profile.addressLine1, profile.city, profile.region, profile.postalCode, profile.countryCode].filter(Boolean).join(', ');
+  const phone = document.createElement('a'); phone.href = `tel:${profile.phone.replace(/[^+0-9]/g, '')}`; phone.textContent = profile.phone;
+  const email = document.createElement('a'); email.href = `mailto:${profile.email}`; email.textContent = profile.email;
+  profileState.append(address, phone, document.createElement('br'), email);
+}).catch(() => { profileState.textContent = 'Contact details could not be loaded.'; });
