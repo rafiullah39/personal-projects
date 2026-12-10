@@ -21,3 +21,4 @@
 - Added basic request throttling and staff category/dish lists with usable selection and visibility controls.
 - Added the ten-document Saffron product and engineering documentation package.
 - Added administrator-only staff account creation/deactivation and last-admin protection.
+- Replaced the CSS plate illustration with an optimized original food image and added guest opening-hours display.
