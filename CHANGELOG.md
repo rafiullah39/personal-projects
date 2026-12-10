@@ -25,3 +25,4 @@
 - Added staff-managed restaurant profile with draft/published contact details and public display only after publication.
 - Added an optional PostgreSQL demonstration menu seed and guest category filtering; browser tests now cover menu search and dish details.
 - Added staff dish editing and archival with database history preserved.
+- Added concurrent booking capacity coverage and automated desktop/mobile WCAG checks; adjusted text contrast to pass.

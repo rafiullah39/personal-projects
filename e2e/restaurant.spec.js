@@ -83,3 +83,12 @@ test('guest inquiry and reservation are persisted and manageable', async ({ page
     else await db.openingHours.delete({ where: { dayOfWeek } });
   }
 });
+
+test('guest and staff pages pass automated WCAG checks', async ({ page }) => {
+  const AxeBuilder = require('@axe-core/playwright').default;
+  for (const path of ['/', '/admin.html']) {
+    await page.goto(path);
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(results.violations, JSON.stringify(results.violations.map((violation) => ({ id: violation.id, nodes: violation.nodes.map((node) => node.target) })))).toEqual([]);
+  }
+});

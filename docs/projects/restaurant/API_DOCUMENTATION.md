@@ -46,7 +46,7 @@ Staff log in with `POST /api/staff/auth/login` using `email` and `password`. The
 
 Staff account administration, password recovery, pagination, production image storage, distributed rate limits, and audit logging are still pending.
 
-The API applies a basic in-memory limit of 60 requests/minute globally and 5 requests/minute to login, inquiry creation, and reservation creation. Production deployments with multiple instances need a shared rate-limit store.
+The API applies a basic in-memory limit of 60 requests/minute globally and 5 requests/minute to login and inquiry creation, and 10 requests/minute to reservation creation. Production deployments with multiple instances need a shared rate-limit store.
 
 ## Staff account administration
 

@@ -25,7 +25,7 @@ Guest endpoints are public; ADMIN and MANAGER use authenticated database session
 | ID | Requirement | Current state |
 | --- | --- | --- |
 | SNR-01 | Responsive at common mobile and desktop widths | Browser checks pass for two viewports |
-| SNR-02 | Keyboard and screen-reader accessible | Partial; audit pending |
+| SNR-02 | Keyboard and screen-reader accessible | Automated WCAG checks pass; manual audit pending |
 | SNR-03 | Secure secrets and password hashes | Environment secrets and salted scrypt hashes implemented |
 | SNR-04 | Durable images across deploys | Pending object storage |
 | SNR-05 | Safe concurrent booking | Serializable transaction used; load test pending |

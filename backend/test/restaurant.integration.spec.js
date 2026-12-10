@@ -157,5 +157,13 @@ describe('restaurant API with PostgreSQL', () => {
     await request(app.getHttpServer()).post('/api/restaurant/reservations/cancel').send({ token: managementToken }).expect(201);
     const cancelled = await db.reservation.findUnique({ where: { id: created[0] } });
     expect(cancelled.status).toBe('CANCELLED');
+
+    const concurrentInput = { ...input, startsAt: new Date(date.getTime() + 60 * 60 * 1000).toISOString() };
+    const attempts = await Promise.all(Array.from({ length: 3 }, () => request(app.getHttpServer()).post('/api/restaurant/reservations').send(concurrentInput)));
+    for (const attempt of attempts) { if (attempt.status === 201) created.push(attempt.body.id); }
+    expect(attempts.some((attempt) => attempt.status === 201)).toBe(true);
+    expect(attempts.some((attempt) => attempt.status === 409)).toBe(true);
+    const total = await db.reservation.aggregate({ where: { startsAt: new Date(concurrentInput.startsAt), status: { in: ['PENDING', 'CONFIRMED'] } }, _sum: { partySize: true } });
+    expect(total._sum.partySize).toBeLessThanOrEqual(30);
   });
 });

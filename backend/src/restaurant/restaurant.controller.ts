@@ -51,7 +51,7 @@ export class RestaurantController {
   cancel(@Body() input: ManageReservationDto) { return this.restaurant.cancel(input); }
 
   @Post('reservations')
-  @Throttle({ default: { ttl: 60000, limit: 5 } })
+  @Throttle({ default: { ttl: 60000, limit: 10 } })
   reserve(@Body() input: CreateReservationDto) {
     return this.restaurant.reserve(input);
   }
