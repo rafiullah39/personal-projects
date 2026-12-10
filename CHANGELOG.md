@@ -20,3 +20,4 @@
 - Added desktop/mobile end-to-end coverage for persisted inquiry, booking, lookup, and cancellation.
 - Added basic request throttling and staff category/dish lists with usable selection and visibility controls.
 - Added the ten-document Saffron product and engineering documentation package.
+- Added administrator-only staff account creation/deactivation and last-admin protection.

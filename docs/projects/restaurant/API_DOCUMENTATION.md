@@ -43,3 +43,7 @@ Staff log in with `POST /api/staff/auth/login` using `email` and `password`. The
 Staff account administration, password recovery, pagination, production image storage, distributed rate limits, and audit logging are still pending.
 
 The API applies a basic in-memory limit of 60 requests/minute globally and 5 requests/minute to login, inquiry creation, and reservation creation. Production deployments with multiple instances need a shared rate-limit store.
+
+## Staff account administration
+
+`GET /api/staff/users` lists up to 100 accounts without password hashes. `POST /api/staff/users` creates an account with `email`, a password of at least 14 characters, and `role` (`ADMIN` or `MANAGER`). `PATCH /api/staff/users/:id` updates active state, role, or password and revokes existing sessions when security-relevant values change. Only ADMIN can use these endpoints; the last active administrator cannot be deactivated or demoted. Password recovery by email is not yet available.

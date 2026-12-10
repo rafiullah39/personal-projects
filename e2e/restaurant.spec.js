@@ -21,8 +21,8 @@ test('guest can view the site and staff workspace is protected', async ({ page }
   await page.goto('/admin.html');
   await expect(page.getByRole('heading', { name: 'Staff workspace' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Reservations' })).toBeHidden();
-  await page.getByLabel('Email').fill(staffEmail);
-  await page.getByLabel('Password').fill(staffPassword);
+  await page.locator('#signin').getByLabel('Email').fill(staffEmail);
+  await page.locator('#signin').getByLabel('Password').fill(staffPassword);
   await page.getByRole('button', { name: 'Open dashboard' }).click();
   await expect(page.getByRole('heading', { name: 'Reservations' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);

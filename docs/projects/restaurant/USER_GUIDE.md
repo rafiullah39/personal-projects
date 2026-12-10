@@ -10,4 +10,4 @@ Bookings can fail if the restaurant has not configured that day's hours, the sel
 
 An administrator must create the first account through the CLI. Open `/admin.html`, sign in with email and password, and use the staff workspace to manage categories, dishes, hours, reservations, inquiries, and gallery images. ADMIN can create categories and change hours; MANAGER can handle ordinary menu/reservation/inquiry/gallery tasks. Use **Sign out** at the end of a shift. The page does not save the session across reloads.
 
-Current limits: account self-service, password reset, email notifications, complete menu editing, and production image storage are not yet available. Do not use this product for live restaurant operations until release checks pass.
+Administrators can create and deactivate staff accounts in the staff workspace. Share temporary passwords privately and have the administrator rotate them through the API; self-service password reset is not yet available. Current limits: email notifications, complete menu editing, and production image storage are not yet available. Do not use this product for live restaurant operations until release checks pass.

@@ -20,6 +20,7 @@ let testInquiryId;
 let adminUserId;
 let managerUserId;
 let staffToken;
+let extraStaffId;
 let testImage;
 
 beforeAll(async () => {
@@ -50,6 +51,7 @@ afterAll(async () => {
     if (savedHours) await db.openingHours.update({ where: { dayOfWeek: testWeekday }, data: { opensAt: savedHours.opensAt, closesAt: savedHours.closesAt, closed: savedHours.closed } });
     else await db.openingHours.delete({ where: { dayOfWeek: testWeekday } });
   }
+  if (extraStaffId) await db.staffUser.delete({ where: { id: extraStaffId } });
   if (adminUserId) await db.staffUser.delete({ where: { id: adminUserId } });
   if (managerUserId) await db.staffUser.delete({ where: { id: managerUserId } });
   await db.$disconnect();
@@ -67,6 +69,14 @@ describe('restaurant API with PostgreSQL', () => {
     const staff = { Authorization: `Bearer ${staffToken}` };
     await request(server).get('/api/restaurant/admin/reservations').expect(401);
     await request(server).get('/api/restaurant/admin/reservations').set('Authorization', 'Bearer wrong').expect(401);
+    await request(server).get('/api/staff/users').expect(401);
+    const users = await request(server).get('/api/staff/users').set(staff).expect(200);
+    expect(users.body.some((user) => user.id === adminUserId)).toBe(true);
+    const extra = await request(server).post('/api/staff/users').set(staff).send({ email: `extra-${randomUUID()}@example.com`, password: 'new-manager-password-123', role: 'MANAGER' }).expect(201);
+    extraStaffId = extra.body.id;
+    expect(extra.body.passwordHash).toBeUndefined();
+    await request(server).patch(`/api/staff/users/${extraStaffId}`).set(staff).send({ active: false }).expect(200);
+    await request(server).patch(`/api/staff/users/${adminUserId}`).set(staff).send({ active: false }).expect(400);
     const category = await request(server).post('/api/restaurant/admin/categories').set(staff).send({ name: `Test ${randomUUID()}` }).expect(201);
     testCategoryId = category.body.id;
     const categories = await request(server).get('/api/restaurant/admin/categories').set(staff).expect(200);
