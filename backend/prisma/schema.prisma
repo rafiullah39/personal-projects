@@ -85,6 +85,7 @@ model StaffUser {
   sessions     StaffSession[]
   agentProfile AgentProfile?
   educationFaculty EducationFaculty?
+  agencyAssignedLeads AgencyInquiry[] @relation("AgencyLeadAssignee")
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 }
@@ -864,4 +865,188 @@ model HotelAuditLog {
   createdAt  DateTime @default(now())
 
   @@index([entityType, entityId, createdAt])
+}
+
+model AgencyProfile {
+  id          String   @id @default("creative-universe")
+  name        String
+  tagline     String
+  description String
+  contactEmail String?
+  contactPhone String?
+  published   Boolean  @default(false)
+  updatedAt   DateTime @updatedAt
+}
+
+model AgencyService {
+  id           String              @id @default(cuid())
+  slug         String              @unique
+  title        String
+  summary      String
+  body         String
+  deliverables String[]
+  sortOrder    Int                 @default(0)
+  published    Boolean             @default(false)
+  seoTitle     String?
+  seoDescription String?
+  projects     AgencyProjectService[]
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  @@index([published, sortOrder])
+}
+
+model AgencyProject {
+  id                 String                  @id @default(cuid())
+  slug               String                  @unique
+  title              String
+  clientName         String?
+  sector             String
+  summary            String
+  challenge          String
+  approach           String
+  outcome            String?
+  role               String?
+  permissionVerified Boolean                 @default(false)
+  featured           Boolean                 @default(false)
+  published          Boolean                 @default(false)
+  sortOrder          Int                     @default(0)
+  seoTitle           String?
+  seoDescription     String?
+  services           AgencyProjectService[]
+  images             AgencyProjectImage[]
+  createdAt          DateTime                @default(now())
+  updatedAt          DateTime                @updatedAt
+  @@index([published, featured, sortOrder])
+}
+
+model AgencyProjectService {
+  projectId String
+  serviceId String
+  project   AgencyProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  service   AgencyService @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  @@id([projectId, serviceId])
+  @@index([serviceId])
+}
+
+model AgencyProjectImage {
+  id        String        @id @default(cuid())
+  projectId String
+  project   AgencyProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  fileName  String        @unique
+  mimeType  String
+  alt       String
+  sortOrder Int           @default(0)
+  createdAt DateTime      @default(now())
+  @@index([projectId, sortOrder])
+}
+
+model AgencyTeamMember {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  role        String
+  biography   String
+  email       String?
+  portraitUrl String?
+  sortOrder   Int      @default(0)
+  published   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([published, sortOrder])
+}
+
+model AgencyTestimonial {
+  id                 String   @id @default(cuid())
+  quote              String
+  speaker            String
+  title              String?
+  organization       String?
+  permissionVerified Boolean  @default(false)
+  published          Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  @@index([published, permissionVerified])
+}
+
+model AgencyArticle {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  title           String
+  summary         String
+  body            String
+  authorName      String?
+  published       Boolean  @default(false)
+  publishedAt     DateTime?
+  seoTitle        String?
+  seoDescription  String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  @@index([published, publishedAt])
+}
+
+model AgencyInquiry {
+  id              String       @id @default(cuid())
+  name            String
+  email           String
+  company         String?
+  subject         String
+  message         String
+  serviceInterest String[]      @default([])
+  budgetRange     String?
+  timeframe       String?
+  status          String       @default("NEW")
+  assignedStaffId String?
+  assignedStaff   StaffUser?   @relation("AgencyLeadAssignee", fields: [assignedStaffId], references: [id], onDelete: SetNull)
+  brief           AgencyProjectBrief?
+  consultation    AgencyConsultationRequest?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  @@index([assignedStaffId, status, createdAt])
+}
+
+model AgencyProjectBrief {
+  id               String        @id @default(cuid())
+  inquiryId        String        @unique
+  inquiry          AgencyInquiry @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  goals            String
+  desiredServices  String[]
+  budgetRange      String?
+  targetDate       DateTime?     @db.Date
+  additionalNotes  String?
+  createdAt        DateTime      @default(now())
+}
+
+model AgencyConsultationSlot {
+  id        String                      @id @default(cuid())
+  startsAt  DateTime
+  endsAt    DateTime
+  timezone  String
+  active    Boolean                     @default(true)
+  request   AgencyConsultationRequest?
+  createdAt DateTime                    @default(now())
+  @@unique([startsAt, endsAt])
+  @@index([active, startsAt])
+}
+
+model AgencyConsultationRequest {
+  id        String                @id @default(cuid())
+  slotId    String                @unique
+  slot      AgencyConsultationSlot @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  inquiryId String                @unique
+  inquiry   AgencyInquiry         @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  status    String                @default("REQUESTED")
+  createdAt DateTime              @default(now())
+  updatedAt DateTime              @updatedAt
+}
+
+model AgencyAuditLog {
+  id         String   @id @default(cuid())
+  actorId    String
+  action     String
+  entityType String
+  entityId   String
+  summary    Json
+  createdAt  DateTime @default(now())
+  @@index([entityType, entityId, createdAt])
+  @@index([actorId, createdAt])
 }

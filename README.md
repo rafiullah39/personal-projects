@@ -12,7 +12,7 @@ A collection of nine independent full-stack digital products and one portfolio, 
 | `healthcare-website` | Health Beyond Limits — healthcare | Planned |
 | `education-website` | Future Campus — education | Core workflow built; institutional setup open |
 | `hotel-website` | Escape the Ordinary — hospitality | Core foundation complete; launch configuration remains |
-| `digital-agency-website` | Creative Universe — agency | Planned |
+| `digital-agency-website` | Creative Universe — agency | Core workflows built; launch prep open |
 | `automotive-showroom` | AutoVerse — automotive | Planned |
 | `architecture-studio` | Form & Space — architecture | Planned |
 | `portfolio` | Personal Projects — collection portfolio | Planned |
