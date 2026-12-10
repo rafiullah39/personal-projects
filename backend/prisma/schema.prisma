@@ -83,6 +83,7 @@ model StaffUser {
   role         StaffRole      @default(MANAGER)
   active       Boolean        @default(true)
   sessions     StaffSession[]
+  agentProfile AgentProfile?
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 }
@@ -163,6 +164,8 @@ model AgentProfile {
   bio         String?
   avatarUrl   String?
   active      Boolean   @default(true)
+  staffUserId String?   @unique
+  staffUser   StaffUser? @relation(fields: [staffUserId], references: [id], onDelete: SetNull)
   properties  Property[]
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt

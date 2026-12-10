@@ -12,6 +12,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { StaffAdminController } from './auth/staff-admin.controller';
 import { RealEstateController } from './real-estate/real-estate.controller';
 import { RealEstateService } from './real-estate/real-estate.service';
+import { RealEstateAdminController } from './real-estate/real-estate-admin.controller';
 
 @Controller('health')
 export class HealthController {
@@ -19,5 +20,5 @@ export class HealthController {
   check() { return { status: 'ok' }; }
 }
 
-@Module({ imports: [ThrottlerModule.forRoot([{ ttl: 60000, limit: 60 }])], controllers: [HealthController, RestaurantController, RestaurantAdminController, AuthController, StaffAdminController, RealEstateController], providers: [PrismaService, RestaurantService, StaffGuard, AuthService, GalleryService, RealEstateService, { provide: APP_GUARD, useClass: ThrottlerGuard }] })
+@Module({ imports: [ThrottlerModule.forRoot([{ ttl: 60000, limit: 60 }])], controllers: [HealthController, RestaurantController, RestaurantAdminController, AuthController, StaffAdminController, RealEstateController, RealEstateAdminController], providers: [PrismaService, RestaurantService, StaffGuard, AuthService, GalleryService, RealEstateService, { provide: APP_GUARD, useClass: ThrottlerGuard }] })
 export class AppModule {}

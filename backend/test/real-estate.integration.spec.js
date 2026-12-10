@@ -1,13 +1,13 @@
 process.env.DATABASE_URL ??= 'postgresql://personal_projects:local_password@localhost:5432/personal_projects?schema=public';
 const request = require('supertest');
-const { randomUUID } = require('node:crypto');
+const { randomUUID, randomBytes, scryptSync } = require('node:crypto');
 const { NestFactory } = require('@nestjs/core');
 const { ValidationPipe } = require('@nestjs/common');
 const { PrismaClient } = require('@prisma/client');
 const { AppModule } = require('../dist/app.module.js');
 
 const db = new PrismaClient();
-let app, agent, property;
+let app, agent, property, staff, staffToken, staffAgent;
 beforeAll(async () => {
   app = await NestFactory.create(AppModule, { logger: false });
   app.setGlobalPrefix('api');
@@ -15,6 +15,11 @@ beforeAll(async () => {
   await app.init();
   agent = await db.agentProfile.create({ data: { fullName: 'Test Agent', email: `agent-${randomUUID()}@example.com` } });
   property = await db.property.create({ data: { slug: `test-home-${randomUUID()}`, title: 'Harbor Residence', description: 'A real integration test listing.', price: '425000.00', propertyType: 'APARTMENT', listingType: 'SALE', status: 'ACTIVE', location: 'Harbor District', city: 'Testville', countryCode: 'US', bedrooms: 3, bathrooms: 2, agentId: agent.id } });
+  const staffEmail = `staff-${randomUUID()}@example.com`;
+  const salt = randomBytes(16).toString('hex'); const password = 'integration-password-123';
+  staff = await db.staffUser.create({ data: { email: staffEmail, passwordHash: `${salt}:${scryptSync(password, salt, 64).toString('hex')}`, role: 'MANAGER' } });
+  staffAgent = await db.agentProfile.create({ data: { fullName: 'Listing Agent', email: staffEmail, staffUserId: staff.id } });
+  staffToken = (await request(app.getHttpServer()).post('/api/staff/auth/login').send({ email: staffEmail, password }).expect(201)).body.token;
 });
 afterAll(async () => {
   await db.propertyFavorite.deleteMany({ where: { propertyId: property.id } });
@@ -22,6 +27,8 @@ afterAll(async () => {
   await db.viewingAppointment.deleteMany({ where: { propertyId: property.id } });
   await db.property.delete({ where: { id: property.id } });
   await db.agentProfile.delete({ where: { id: agent.id } });
+  await db.staffUser.delete({ where: { id: staff.id } });
+  await db.agentProfile.delete({ where: { id: staffAgent.id } });
   await db.$disconnect();
   await app.close();
 });
@@ -77,5 +84,23 @@ describe('real estate listing API', () => {
     expect((await db.propertyFavorite.findFirst({ where: { propertyId: property.id } })).visitorKeyHash).not.toBe(key);
     await request(server).delete(`/api/real-estate/properties/${property.slug}/favorite`).send({ visitorKey: key }).expect(200);
     expect((await request(server).get('/api/real-estate/favorites').query({ visitorKey: key })).body.slugs).toEqual([]);
+  });
+
+  it('authorizes agent listing operations and scopes lead management to their portfolio', async () => {
+    const server = app.getHttpServer(); const auth = { Authorization: `Bearer ${staffToken}` };
+    await request(server).get('/api/real-estate/admin/properties').expect(401);
+    expect((await request(server).get('/api/real-estate/admin/properties').set(auth).expect(200)).body).toEqual([]);
+    const created = await request(server).post('/api/real-estate/admin/properties').set(auth).send({ title: 'Agent Managed Home', description: 'A fully validated integration test listing for agents.', price: '720000', propertyType: 'HOUSE', listingType: 'SALE', status: 'ACTIVE', location: 'Garden Quarter', city: 'Testville', countryCode: 'US', bedrooms: 4, bathrooms: 3 }).expect(201);
+    expect(created.body.agentId).toBe(staffAgent.id);
+    expect(created.body.slug).toContain('agent-managed-home');
+    await request(server).patch(`/api/real-estate/admin/properties/${property.id}`).set(auth).send({ title: 'Cross portfolio edit', description: 'An attempted cross portfolio change must not take place.', price: '500000', propertyType: 'APARTMENT', listingType: 'SALE', status: 'ACTIVE', location: 'Harbor District', city: 'Testville', countryCode: 'US' }).expect(400);
+    const inquiry = await db.propertyInquiry.create({ data: { propertyId: created.body.id, name: 'Lead Person', email: 'lead@example.com', message: 'Please provide additional details on the property.' } });
+    await request(server).patch(`/api/real-estate/admin/inquiries/${inquiry.id}`).set(auth).send({ status: 'CONTACTED' }).expect(200);
+    expect((await db.propertyInquiry.findUnique({ where: { id: inquiry.id } })).status).toBe('CONTACTED');
+    const appointment = await db.viewingAppointment.create({ data: { propertyId: created.body.id, name: 'Viewer', email: 'viewer@example.com', requestedAt: new Date(Date.now() + 48 * 60 * 60 * 1000) } });
+    await request(server).patch(`/api/real-estate/admin/viewings/${appointment.id}`).set(auth).send({ status: 'CONFIRMED' }).expect(200);
+    expect((await db.viewingAppointment.findUnique({ where: { id: appointment.id } })).status).toBe('CONFIRMED');
+    await db.propertyInquiry.delete({ where: { id: inquiry.id } }); await db.viewingAppointment.delete({ where: { id: appointment.id } });
+    await db.property.delete({ where: { id: created.body.id } });
   });
 });
