@@ -1,0 +1,39 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+.turbo/
+*.tsbuildinfo
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials.json
+
+# Runtime and test artifacts
+*.log
+logs/
+playwright-report/
+test-results/
+.cache/
+tmp/
+temp/
+uploads/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Database local files
+*.sqlite
+*.sqlite-journal
+postgres-data/
