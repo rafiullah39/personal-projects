@@ -1,6 +1,8 @@
 const { test, expect } = require('@playwright/test');
 const { PrismaClient } = require('@prisma/client');
 const { randomUUID, randomBytes, scryptSync } = require('node:crypto');
+const fs = require('node:fs'); const os = require('node:os'); const path = require('node:path');
+process.env.REALESTATE_UPLOAD_DIR ??= fs.mkdtempSync(path.join(os.tmpdir(), 'real-estate-browser-uploads-'));
 process.env.DATABASE_URL ??= 'postgresql://personal_projects:local_password@localhost:5432/personal_projects?schema=public';
 const db = new PrismaClient();
 let property; let staffEmail; let staffPassword = 'agent-browser-password-123';
