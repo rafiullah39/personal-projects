@@ -15,7 +15,7 @@ module.exports = defineConfig({
   ],
   webServer: [
     {
-      command: 'DATABASE_URL=postgresql://personal_projects:local_password@localhost:5432/personal_projects?schema=public RESTAURANT_STAFF_TOKEN=integration-only-secret-token-1234567890 PORT=4100 FRONTEND_ORIGIN=http://127.0.0.1:3100 RESTAURANT_TIME_ZONE=UTC npm run dev:api',
+      command: 'DATABASE_URL=postgresql://personal_projects:local_password@localhost:5432/personal_projects?schema=public PORT=4100 FRONTEND_ORIGIN=http://127.0.0.1:3100 RESTAURANT_TIME_ZONE=UTC npm run dev:api',
       url: 'http://127.0.0.1:4100/api/health', timeout: 30000, reuseExistingServer: false,
     },
     {

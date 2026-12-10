@@ -29,4 +29,4 @@ Warm parchment, saffron orange, dark brown type, editorial serif headlines, and 
 
 ## Current implementation notes
 
-The API now provides menu, hours, inquiries, reservations, and token-based guest cancellation. A separate staff page supports category/dish entry, weekly hours, reservation status changes, and inquiry review. Staff access currently uses a single environment token; replace it with role-based accounts before production. See [API_DOCUMENTATION.md](API_DOCUMENTATION.md) for endpoint details. Browser checks cover desktop and mobile rendering, but full business journey tests are still pending.
+The API now provides menu, hours, inquiries, reservations, and token-based guest cancellation. A separate staff page supports category/dish entry, weekly hours, reservation status changes, and inquiry review. Staff access uses database accounts with ADMIN and MANAGER roles, salted password hashes, and expiring sessions. Account administration and recovery remain pending. See [API_DOCUMENTATION.md](API_DOCUMENTATION.md) for endpoint details. Browser checks cover desktop and mobile rendering, but full business journey tests are still pending.

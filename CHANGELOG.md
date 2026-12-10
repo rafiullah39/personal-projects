@@ -15,3 +15,4 @@
 - Added token-based guest reservation lookup and cancellation without exposing the staff API.
 - Added contact inquiries and matching database migrations.
 - Added Playwright desktop/mobile browser checks; all 4 API/unit and 2 browser checks pass.
+- Replaced shared staff token with account login, role checks, expiring sessions, sign-out, and an admin bootstrap command.

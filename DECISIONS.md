@@ -9,3 +9,4 @@
 - 2026-12-10: Keep the staff API behind an environment-provided token while account authentication is built. The placeholder token in `.env.example` is intentionally invalid.
 - 2026-12-10: Fail booking when opening hours are not configured; do not accept a reservation for an unknown schedule.
 - 2026-12-10: Issue a random reservation management token once, store only its SHA-256 hash, and never expose the hash through public responses.
+- 2026-12-10: Replaced the temporary shared staff token with database-backed ADMIN and MANAGER accounts, salted scrypt password hashes, and 12-hour revocable sessions.

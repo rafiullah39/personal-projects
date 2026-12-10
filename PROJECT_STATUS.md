@@ -4,8 +4,8 @@ Updated 2026-12-10.
 
 - GitHub repository: connected at `https://github.com/rafiullah39/personal-projects`; user chose public visibility for now. `main` is the default branch.
 - Shared infrastructure: npm workspaces, PostgreSQL Docker service, NestJS, Prisma migrations, and Vite multi-page build established.
-- Saffron API: database-backed public menu, inquiry, reservation creation, token-based reservation lookup/cancellation, and opening-hours read. Booking checks lead time, 90-day window, configured local hours, half-hour slots, and 30-guest slot capacity. Staff-token-protected category/dish CRUD, hours updates, reservation status updates, and inquiry review are present.
-- Saffron frontend: responsive guest page with menu search, booking, reservation management, and inquiry forms; separate staff page for menu, hours, reservations, and inquiries. Staff token stays in page memory.
+- Saffron API: database-backed public menu, inquiry, reservation creation, token-based reservation lookup/cancellation, and opening-hours read. Booking checks lead time, 90-day window, configured local hours, half-hour slots, and 30-guest slot capacity. Session-protected category/dish CRUD, hours updates, reservation status updates, and inquiry review are present.
+- Saffron frontend: responsive guest page with menu search, booking, reservation management, and inquiry forms; separate staff page for menu, hours, reservations, and inquiries. Staff sessions use database accounts and expiring tokens kept in page memory.
 - Verification: production build, 4 Jest/Supertest checks against PostgreSQL, and 2 Playwright desktop/mobile checks pass.
-- Saffron remains incomplete: real business details, licensed photography, dish details, gallery/image upload, staff accounts and role-based auth, reservation emails, rate limits, more complete browser journeys, accessibility, and deployment hardening are pending. Do not mark milestones B–F complete.
+- Saffron remains incomplete: real business details, licensed photography, dish details, gallery/image upload, staff account administration, reservation emails, rate limits, more complete browser journeys, accessibility, and deployment hardening are pending. Do not mark milestones B–F complete.
 - Other nine apps: directory placeholders only.

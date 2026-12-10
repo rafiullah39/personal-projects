@@ -1,7 +1,7 @@
 process.env.DATABASE_URL ??= 'postgresql://personal_projects:local_password@localhost:5432/personal_projects?schema=public';
 const request = require('supertest');
 const { randomUUID } = require('node:crypto');
-process.env.RESTAURANT_STAFF_TOKEN = 'integration-only-secret-token-1234567890';
+const { hashPassword } = require('../dist/auth/password.js');
 const { NestFactory } = require('@nestjs/core');
 const { ValidationPipe } = require('@nestjs/common');
 const { PrismaClient } = require('@prisma/client');
@@ -15,12 +15,26 @@ let testWeekday;
 let testCategoryId;
 let testDishId;
 let testInquiryId;
+let adminUserId;
+let managerUserId;
+let staffToken;
 
 beforeAll(async () => {
   app = await NestFactory.create(AppModule, { logger: false });
   app.setGlobalPrefix('api');
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
   await app.init();
+  const suffix = randomUUID();
+  const admin = await db.staffUser.create({ data: { email: `admin-${suffix}@example.com`, passwordHash: hashPassword('test-admin-password-123'), role: 'ADMIN' } });
+  adminUserId = admin.id;
+  const manager = await db.staffUser.create({ data: { email: `manager-${suffix}@example.com`, passwordHash: hashPassword('test-manager-password-123'), role: 'MANAGER' } });
+  managerUserId = manager.id;
+  const login = await request(app.getHttpServer()).post('/api/staff/auth/login').send({ email: admin.email, password: 'test-admin-password-123' }).expect(201);
+  staffToken = login.body.token;
+  expect(staffToken).toHaveLength(64);
+  const managerLogin = await request(app.getHttpServer()).post('/api/staff/auth/login').send({ email: manager.email, password: 'test-manager-password-123' }).expect(201);
+  const managerDenied = await request(app.getHttpServer()).post('/api/restaurant/admin/categories').set('Authorization', `Bearer ${managerLogin.body.token}`).send({ name: 'Denied' }).expect(403);
+  expect(managerDenied.body.statusCode).toBe(403);
 });
 
 afterAll(async () => {
@@ -32,6 +46,8 @@ afterAll(async () => {
     if (savedHours) await db.openingHours.update({ where: { dayOfWeek: testWeekday }, data: { opensAt: savedHours.opensAt, closesAt: savedHours.closesAt, closed: savedHours.closed } });
     else await db.openingHours.delete({ where: { dayOfWeek: testWeekday } });
   }
+  if (adminUserId) await db.staffUser.delete({ where: { id: adminUserId } });
+  if (managerUserId) await db.staffUser.delete({ where: { id: managerUserId } });
   await db.$disconnect();
   await app.close();
 });
@@ -44,7 +60,7 @@ describe('restaurant API with PostgreSQL', () => {
 
   it('protects staff data and persists menu and inquiry records', async () => {
     const server = app.getHttpServer();
-    const staff = { Authorization: `Bearer ${process.env.RESTAURANT_STAFF_TOKEN}` };
+    const staff = { Authorization: `Bearer ${staffToken}` };
     await request(server).get('/api/restaurant/admin/reservations').expect(401);
     await request(server).get('/api/restaurant/admin/reservations').set('Authorization', 'Bearer wrong').expect(401);
     const category = await request(server).post('/api/restaurant/admin/categories').set(staff).send({ name: `Test ${randomUUID()}` }).expect(201);

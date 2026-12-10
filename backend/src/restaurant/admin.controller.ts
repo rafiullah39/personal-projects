@@ -1,5 +1,6 @@
-import { BadRequestException, Body, Controller, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Param, Patch, Post, SetMetadata, UseGuards } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
+import { STAFF_ROLES } from './staff.guard';
 import { CreateCategoryDto, CreateDishDto, SetHoursDto, UpdateDishDto, UpdateReservationDto } from './admin.dto';
 import { StaffGuard } from './staff.guard';
 
@@ -9,6 +10,7 @@ export class RestaurantAdminController {
   constructor(private readonly db: PrismaService) {}
 
   @Post('categories')
+  @SetMetadata(STAFF_ROLES, ['ADMIN'])
   createCategory(@Body() input: CreateCategoryDto) {
     return this.db.menuCategory.create({ data: input });
   }
@@ -23,6 +25,7 @@ export class RestaurantAdminController {
     return this.db.dish.update({ where: { id }, data: input });
   }
   @Post('hours')
+  @SetMetadata(STAFF_ROLES, ['ADMIN'])
   setHours(@Body() input: SetHoursDto) {
     if (!input.closed && (!input.opensAt || !input.closesAt || input.opensAt >= input.closesAt)) {
       throw new BadRequestException('Open days need valid opening and closing times.');

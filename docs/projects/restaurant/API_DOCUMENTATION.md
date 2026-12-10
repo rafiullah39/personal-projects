@@ -19,7 +19,7 @@ An inquiry body requires `name`, `email`, and `message` (10–3000 characters). 
 
 ## Staff endpoints
 
-All staff paths start `/admin` and require `Authorization: Bearer <RESTAURANT_STAFF_TOKEN>`. Without a configured token of at least 32 characters, the API returns 503. Missing or incorrect credentials return 401.
+Staff log in with `POST /api/staff/auth/login` using `email` and `password`. The response includes a 12-hour bearer session token and role. Send `Authorization: Bearer <token>` to staff endpoints. `POST /api/staff/auth/logout` revokes the session. Missing or invalid credentials return 401; insufficient role returns 403. Admin-only actions include category creation and opening-hours changes.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
@@ -32,4 +32,4 @@ All staff paths start `/admin` and require `Authorization: Bearer <RESTAURANT_ST
 | GET | `/admin/inquiries` | Latest 100 inquiries |
 | PATCH | `/admin/inquiries/:id/resolve` | Mark inquiry resolved |
 
-Staff account login, pagination, image upload, and audit logging are still pending. The staff token is a temporary development control, not the intended final authentication system.
+Staff account administration, password recovery, pagination, image upload, login rate limits, and audit logging are still pending.
