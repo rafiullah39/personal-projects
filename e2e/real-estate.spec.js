@@ -14,7 +14,7 @@ test.beforeAll(async () => {
   await db.agentProfile.create({ data: { fullName: 'Browser Agent', email: staffEmail, staffUserId: staff.id } });
 });
 test.afterAll(async () => {
-  const staleListings = await db.property.findMany({ where: { OR: [{ title: 'Agent Created Browser Listing' }, { title: { startsWith: 'Browser Test Residence ' } }] }, select: { id: true } });
+  const staleListings = await db.property.findMany({ where: { OR: [{ title: { startsWith: 'Agent Created Browser Listing' } }, { title: { startsWith: 'Browser Test Residence ' } }] }, select: { id: true } });
   const staleIds = staleListings.map((row) => row.id);
   await db.propertyInquiry.deleteMany({ where: { propertyId: { in: staleIds } } });
   await db.viewingAppointment.deleteMany({ where: { propertyId: { in: staleIds } } });
@@ -31,6 +31,7 @@ test.afterAll(async () => {
 });
 
 test('agent dashboard creates listings and manages client requests', async ({ page }) => {
+  test.setTimeout(60000);
   await page.goto('http://127.0.0.1:3101/agent.html');
   await expect(page.getByRole('heading', { name: 'Welcome back.' })).toBeVisible();
   await page.locator('#login [name="email"]').fill(staffEmail);
@@ -38,7 +39,7 @@ test('agent dashboard creates listings and manages client requests', async ({ pa
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByRole('heading', { name: 'Your properties & client requests' })).toBeVisible();
   const form = page.locator('#property-form');
-  await form.locator('[name="title"]').fill('Agent Created Browser Listing');
+  await form.locator('[name="title"]').fill(`Agent Created Browser Listing ${randomUUID().slice(0, 8)}`);
   await form.locator('[name="description"]').fill('A complete listing created by the real authenticated browser workflow.');
   await form.locator('[name="price"]').fill('630000');
   await form.locator('[name="location"]').fill('Old Town');
@@ -50,6 +51,23 @@ test('agent dashboard creates listings and manages client requests', async ({ pa
   if (!response.ok()) throw new Error(`Property API failed (${response.status()}): ${JSON.stringify(responseBody)}`);
   const created = await db.property.findUnique({ where: { id: responseBody.id }, include: { agent: true } });
   expect(created.agent.email).toBe(staffEmail);
+  const pngBuffer = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jg2sAAAAASUVORK5CYII=', 'base64');
+  const upload = page.locator(`[data-image-upload="${created.id}"]`);
+  await upload.locator('[name="image"]').setInputFiles({ name: 'browser-home.png', mimeType: 'image/png', buffer: pngBuffer });
+  await upload.locator('[name="alt"]').fill('Browser test residence facade');
+  const imageUpload = page.waitForResponse((r) => r.url().includes(`/properties/${created.id}/images`) && r.request().method() === 'POST');
+  await upload.getByRole('button', { name: 'Upload photo' }).click();
+  const uploadedImageResponse = await imageUpload;
+  expect(uploadedImageResponse.status()).toBe(201);
+  const uploadedImage = await uploadedImageResponse.json();
+  await expect(page.locator('.agent-photo img').first()).toHaveAttribute('src', new RegExp(uploadedImage.id));
+  const publicPhotoResponse = await page.request.get(`http://127.0.0.1:4100/api/real-estate/properties/${created.id}/images/${uploadedImage.id}/file`);
+  expect(publicPhotoResponse.status()).toBe(200);
+  expect(publicPhotoResponse.headers()['content-type']).toContain('image/png');
+  const imageRow = page.locator('.agent-photo').filter({ has: page.locator(`img[src*="${uploadedImage.id}"]`) });
+  await imageRow.locator('[data-image-alt]').fill('Edited browser home facade');
+  await imageRow.getByRole('button', { name: 'Save description' }).click();
+  await expect.poll(async () => (await db.propertyImage.findUnique({ where: { id: uploadedImage.id } })).alt).toBe('Edited browser home facade');
   const inquiry = await db.propertyInquiry.create({ data: { propertyId: created.id, name: 'Browser Lead', email: 'new-lead@example.com', message: 'Please contact me with additional details about the home.' } });
   await page.reload();
   await page.locator('#login [name="email"]').fill(staffEmail);

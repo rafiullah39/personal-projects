@@ -124,6 +124,13 @@ describe('real estate listing API', () => {
     const file = await request(server).get(detail.body.images[0].url).expect(200);
     expect(file.headers['content-type']).toContain('image/png');
     expect(Buffer.from(file.body).subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))).toBe(true);
+    const other = await request(server).post(`/api/real-estate/admin/properties/${created.id}/images`).set(auth).attach('image', png, { filename: 'second.png', contentType: 'image/png' }).field('alt', 'Second sample property view').expect(201);
+    await request(server).post(`/api/real-estate/admin/properties/${created.id}/images/${other.body.id}/cover`).set(auth).expect(201);
+    const reordered = await db.propertyImage.findMany({ where: { propertyId: created.id }, orderBy: { sortOrder: 'asc' } });
+    expect(reordered[0].id).toBe(other.body.id);
+    await request(server).patch(`/api/real-estate/admin/properties/${created.id}/images/${other.body.id}`).set(auth).send({ alt: 'Updated facade view' }).expect(200);
+    expect((await db.propertyImage.findUnique({ where: { id: other.body.id } })).alt).toBe('Updated facade view');
+    await request(server).delete(`/api/real-estate/admin/properties/${created.id}/images/${other.body.id}`).set(auth).expect(200);
     await db.propertyImage.deleteMany({ where: { propertyId: created.id } }); await db.property.delete({ where: { id: created.id } });
   });
 });

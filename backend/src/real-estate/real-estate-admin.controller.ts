@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Get, NotFoundException, Param, Patch, Post, Put, Req, Res, SetMetadata, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, NotFoundException, Param, Patch, Post, Put, Req, Res, SetMetadata, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { Prisma, PropertyStatus, StaffRole } from '@prisma/client';
 import { Request } from 'express';
 import { StaffGuard, STAFF_ROLES } from '../restaurant/staff.guard';
@@ -38,7 +38,7 @@ export class RealEstateAdminController {
   @Get('properties')
   async properties(@Req() staff: StaffRequest) {
     const where = await this.ownerScope(staff);
-    return this.db.property.findMany({ where, include: { agent: { select: { fullName: true, email: true } }, _count: { select: { inquiries: true, viewings: true } } }, orderBy: { updatedAt: 'desc' }, take: 200 });
+    return this.db.property.findMany({ where, include: { agent: { select: { fullName: true, email: true } }, images: { orderBy: { sortOrder: 'asc' } }, _count: { select: { inquiries: true, viewings: true } } }, orderBy: { updatedAt: 'desc' }, take: 200 });
   }
 
   @Post('properties')
@@ -101,10 +101,20 @@ export class RealEstateAdminController {
   async setCover(@Req() staff: StaffRequest, @Param('id') id: string, @Param('imageId') imageId: string) {
     const owner = await this.ownerScope(staff); const row = await this.db.propertyImage.findFirst({ where: { id: imageId, propertyId: id, property: owner } });
     if (!row) throw new BadRequestException('Image not found in your portfolio.');
-    const current = await this.db.propertyImage.findFirst({ where: { propertyId: id }, orderBy: { sortOrder: 'asc' } });
-    if (current) await this.db.propertyImage.update({ where: { id: current.id }, data: { sortOrder: row.sortOrder } });
-    await this.db.propertyImage.update({ where: { id: row.id }, data: { sortOrder: 0 } });
+    await this.db.$transaction(async (tx) => {
+      const images = await tx.propertyImage.findMany({ where: { propertyId: id }, orderBy: { sortOrder: 'asc' }, select: { id: true } });
+      for (const [index, image] of images.entries()) await tx.propertyImage.update({ where: { id: image.id }, data: { sortOrder: image.id === row.id ? 0 : index + 1 } });
+    });
     return { coverImageId: row.id };
+  }
+
+  @Delete('properties/:id/images/:imageId')
+  async deleteImage(@Req() staff: StaffRequest, @Param('id') id: string, @Param('imageId') imageId: string) {
+    const owner = await this.ownerScope(staff); const row = await this.db.propertyImage.findFirst({ where: { id: imageId, propertyId: id, property: owner } });
+    if (!row) throw new NotFoundException('Image not found in your portfolio.');
+    await this.db.propertyImage.delete({ where: { id: imageId } });
+    try { await unlink(resolve(propertyUploadDir, row.fileName)); } catch { /* Stale files are handled by storage reconciliation. */ }
+    return { deleted: true };
   }
 
   @Get('inquiries')

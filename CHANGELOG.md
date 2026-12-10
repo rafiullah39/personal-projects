@@ -38,3 +38,4 @@
 - Added a protected Beyond agent workspace, explicit staff-to-agent linking, scoped property creation/editing, and inquiry/viewing status management; verified with API and browser coverage.
 - Added property image upload with signature/size/alt validation, scoped staff access, published-only image delivery, and gallery rendering in public listing cards/details.
 - Documented current Beyond visitor, agent, admin, and deployment workflows; full build and 10 API tests pass, along with 16 desktop/mobile browser checks.
+- Added authenticated photo alt-text editing, cover ordering, and removal; browser journeys verify photo upload and public delivery plus visitor viewing request and staff confirmation on desktop/mobile.
