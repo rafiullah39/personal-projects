@@ -15,6 +15,8 @@ import { RealEstateService } from './real-estate/real-estate.service';
 import { RealEstateAdminController } from './real-estate/real-estate-admin.controller';
 import { StoreAdminController, StoreController } from './store/store.controller';
 import { StoreService } from './store/store.service';
+import { EducationController, EducationAdminController, EducationStudentController, EducationTeacherController, EducationGuardianController } from './education/education.controller';
+import { EducationService } from './education/education.service';
 
 @Controller('health')
 export class HealthController {
@@ -22,5 +24,5 @@ export class HealthController {
   check() { return { status: 'ok' }; }
 }
 
-@Module({ imports: [ThrottlerModule.forRoot([{ ttl: 60000, limit: 60 }])], controllers: [HealthController, RestaurantController, RestaurantAdminController, AuthController, StaffAdminController, RealEstateController, RealEstateAdminController, StoreController, StoreAdminController], providers: [PrismaService, RestaurantService, StaffGuard, AuthService, GalleryService, RealEstateService, StoreService, { provide: APP_GUARD, useClass: ThrottlerGuard }] })
+@Module({ imports: [ThrottlerModule.forRoot([{ ttl: 60000, limit: 60 }])], controllers: [HealthController, RestaurantController, RestaurantAdminController, AuthController, StaffAdminController, RealEstateController, RealEstateAdminController, StoreController, StoreAdminController, EducationController, EducationAdminController, EducationStudentController, EducationTeacherController, EducationGuardianController], providers: [PrismaService, RestaurantService, StaffGuard, AuthService, GalleryService, RealEstateService, StoreService, EducationService, { provide: APP_GUARD, useClass: ThrottlerGuard }] })
 export class AppModule {}

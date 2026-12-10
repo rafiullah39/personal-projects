@@ -44,3 +44,8 @@
 - Added administrator-only catalog, category, inventory, and order endpoints; cancellation of unpaid orders restores inventory.
 - Added original editorial hero art and desktop/mobile shop checkout browser coverage; three store API integration checks pass, including competing inventory reservations.
 - Added administrator product image upload/removal, signature checks, public image delivery, and catalog card rendering; updated the storefront to avoid promising shipping terms before the merchant sets its policy.
+- Added Future Campus education project documentation, schema/migrations and a distinct responsive program discovery and admission experience.
+- Added private hashed application tracking, admin application decisions, approved-application student creation, independent student/guardian sessions and relationship-scoped family data.
+- Added tuition invoices and transaction-safe offline payment ledger, enrollment-linked class attendance, faculty assignments, public notices/events and protected contact-inquiry triage.
+- Added desktop/mobile browser coverage through applicant tracking, staff acceptance, student/guardian access, fee entry and instructor attendance; integration checks cover role boundaries, fee invariants and private record access.
+- Verified Future Campus: education API integration suite (4), full API suite (17), both browser viewport suites (20 total), workspace production builds, Prisma migration status, and whitespace checks pass. Fixed the E2E setup to wait for the exact class and faculty options before submitting, and made a shared-database admin assertion depend on active admin count.
