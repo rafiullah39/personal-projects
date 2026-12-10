@@ -6,12 +6,12 @@ A collection of nine independent full-stack digital products and one portfolio, 
 
 | App | Product | Status |
 | --- | --- | --- |
-| `restaurant-website` | Saffron Experience — restaurant | In development |
-| `real-estate-website` | Beyond Properties — real estate | Planned |
-| `ecommerce-website` | Urban Experience — ecommerce | Planned |
+| `restaurant-website` | Saffron Experience — restaurant | Core workflows built; launch prep open |
+| `real-estate-website` | Beyond Properties — real estate | Core workflows built; launch prep open |
+| `ecommerce-website` | Urban Experience — ecommerce | Core workflows built; launch prep open |
 | `healthcare-website` | Health Beyond Limits — healthcare | Planned |
-| `education-website` | Future Campus — education | Planned |
-| `hotel-website` | Escape the Ordinary — hospitality | Planned |
+| `education-website` | Future Campus — education | Core workflow built; institutional setup open |
+| `hotel-website` | Escape the Ordinary — hospitality | In development |
 | `digital-agency-website` | Creative Universe — agency | Planned |
 | `automotive-showroom` | AutoVerse — automotive | Planned |
 | `architecture-studio` | Form & Space — architecture | Planned |
@@ -25,7 +25,7 @@ A collection of nine independent full-stack digital products and one portfolio, 
 2. Copy `.env.example` to `.env` and set a local PostgreSQL URL. Keep this file out of Git.
 3. Run `docker compose up -d postgres` and `npm install`.
 4. Run `npm run prisma:generate -w @personal-projects/api` and `npm run prisma:migrate -w @personal-projects/api -- --name setup` for a fresh local database. For an existing migration history, use `npx prisma migrate deploy --schema backend/prisma/schema.prisma`.
-5. Start the API with `npm run dev:api` and Saffron with `npm run dev:restaurant` in separate terminals.
+5. Start the API with `npm run dev:api` and a frontend with its `npm run dev:<product>` command (for example, `npm run dev:hotel`) in separate terminals. Hotel admin is `/apps/hotel-website/admin.html`.
 
 For optional local demonstration content, run `DATABASE_URL=... npm run seed:restaurant -w @personal-projects/api`. The seed is not run automatically and its menu entries must be reviewed or replaced before a client launch.
 

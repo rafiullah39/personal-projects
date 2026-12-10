@@ -674,3 +674,166 @@ model ViewingAppointment {
   createdAt   DateTime      @default(now())
   @@index([propertyId, requestedAt, status])
 }
+enum HotelReservationStatus {
+  CONFIRMED
+  CANCELLED
+  CHECKED_IN
+  CHECKED_OUT
+}
+
+enum HotelPaymentStatus {
+  NOT_CONFIGURED
+  PENDING
+  RECORDED
+  FAILED
+  REFUNDED
+}
+
+model HotelProfile {
+  id           String   @id @default("escape-ordinary")
+  displayName  String
+  tagline      String
+  description  String
+  address      String?
+  city         String?
+  countryCode  String?
+  timezone     String   @default("UTC")
+  currency     String   @default("USD")
+  contactEmail String?
+  contactPhone String?
+  published    Boolean  @default(false)
+  updatedAt    DateTime @updatedAt
+}
+
+model HotelRoomType {
+  id            String             @id @default(cuid())
+  slug          String             @unique
+  name          String
+  summary       String
+  description   String
+  capacity      Int
+  amenities     String[]
+  galleryUrls   String[]           @default([])
+  baseRateMinor Int
+  currency      String             @default("USD")
+  active        Boolean            @default(false)
+  rooms         HotelRoom[]
+  rates         HotelRatePeriod[]
+  reservations  HotelReservation[]
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  @@index([active, capacity])
+}
+
+model HotelRoom {
+  id          String                 @id @default(cuid())
+  roomTypeId  String
+  roomType    HotelRoomType          @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+  label       String
+  active      Boolean                @default(true)
+  allocations HotelReservationRoom[]
+
+  @@unique([roomTypeId, label])
+  @@index([roomTypeId, active])
+}
+
+model HotelRatePeriod {
+  id               String        @id @default(cuid())
+  roomTypeId       String
+  roomType         HotelRoomType @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+  name             String
+  startsOn         DateTime      @db.Date
+  endsOn           DateTime      @db.Date
+  nightlyRateMinor Int
+  currency         String        @default("USD")
+  active           Boolean       @default(true)
+
+  @@index([roomTypeId, startsOn, endsOn, active])
+}
+
+model HotelOffer {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  description String
+  startsOn    DateTime? @db.Date
+  endsOn      DateTime? @db.Date
+  published   Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+}
+
+model HotelService {
+  id          String  @id @default(cuid())
+  title       String
+  description String
+  icon        String?
+  sortOrder   Int     @default(0)
+  published   Boolean @default(false)
+
+  @@index([published, sortOrder])
+}
+
+model HotelReservation {
+  id                  String                 @id @default(cuid())
+  reference           String                 @unique
+  managementTokenHash String                 @unique
+  roomTypeId          String
+  roomType            HotelRoomType          @relation(fields: [roomTypeId], references: [id])
+  guestName           String
+  guestEmail          String
+  guestPhone          String?
+  guestCount          Int
+  checkIn             DateTime               @db.Date
+  checkOut            DateTime               @db.Date
+  nights              Int
+  totalMinor          Int
+  currency            String
+  status              HotelReservationStatus @default(CONFIRMED)
+  paymentStatus       HotelPaymentStatus     @default(NOT_CONFIGURED)
+  allocations         HotelReservationRoom[]
+  payments            HotelPaymentRecord[]
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+
+  @@index([roomTypeId, checkIn, checkOut, status])
+  @@index([guestEmail, createdAt])
+}
+
+model HotelReservationRoom {
+  id            String           @id @default(cuid())
+  reservationId String
+  reservation   HotelReservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  roomId        String
+  room          HotelRoom        @relation(fields: [roomId], references: [id])
+
+  @@unique([reservationId, roomId])
+  @@index([roomId, reservationId])
+}
+
+model HotelPaymentRecord {
+  id            String             @id @default(cuid())
+  reservationId String
+  reservation   HotelReservation   @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  amountMinor   Int
+  currency      String
+  status        HotelPaymentStatus
+  method        String
+  reference     String?
+  recordedBy    String
+  createdAt     DateTime           @default(now())
+
+  @@index([reservationId, createdAt])
+}
+
+model HotelAuditLog {
+  id         String   @id @default(cuid())
+  actorId    String
+  action     String
+  entityType String
+  entityId   String
+  summary    Json
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId, createdAt])
+}

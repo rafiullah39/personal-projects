@@ -12,6 +12,7 @@
     "dev:real-estate": "npm run dev -w @personal-projects/real-estate",
     "dev:ecommerce": "npm run dev -w @personal-projects/ecommerce",
     "dev:education": "npm run dev -w @personal-projects/education",
+    "dev:hotel": "npm run dev -w @personal-projects/hospitality",
     "dev:api": "npm run start:dev -w @personal-projects/api",
     "build": "npm run build --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",

@@ -49,3 +49,5 @@
 - Added tuition invoices and transaction-safe offline payment ledger, enrollment-linked class attendance, faculty assignments, public notices/events and protected contact-inquiry triage.
 - Added desktop/mobile browser coverage through applicant tracking, staff acceptance, student/guardian access, fee entry and instructor attendance; integration checks cover role boundaries, fee invariants and private record access.
 - Verified Future Campus: education API integration suite (4), full API suite (17), both browser viewport suites (20 total), workspace production builds, Prisma migration status, and whitespace checks pass. Fixed the E2E setup to wait for the exact class and faculty options before submitting, and made a shared-database admin assertion depend on active admin count.
+
+- Escape the Ordinary checkpoint: built and verified room search, seasonal pricing, serializable allocation, customer token management/cancellation, admin room/rate/offer/service/profile tools, manual payment records, and occupancy reports; 18 API checks and the 24 existing desktop/mobile journeys pass, with migration status clean.
