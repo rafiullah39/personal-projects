@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-11
+
+- Added ten standalone interactive UI previews with clearly fictional product data and original generated imagery. Nine product-specific contact sheets supply six distinct card images each; the portfolio uses imagery from the collection. Search, category filters, detail views, saved items, local bag/comparison, and browser-only request flows are interactive without the shared API.
+- Verified each preview in Chrome at desktop and mobile widths: visible images load, detail and saved states work, empty search and form confirmation appear, the ecommerce bag and automotive comparison work, and no page errors or horizontal overflow occur. The production API and database remain separate and are not represented as live in these previews.
+
 ## 2026-12-10
 
 - Built the Health Beyond Limits scheduling foundation: patient accounts, hashed sessions, scoped appointment history, transactional slot claiming/rescheduling, role-separated staff/receptionist/doctor access, clinic directory CRUD, responsive public and admin apps, and ten product docs. API, build, desktop/mobile browser and axe checks pass for the covered workflows. Production healthcare launch remains blocked on verified clinic and privacy/security setup.

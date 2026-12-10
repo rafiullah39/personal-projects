@@ -1,0 +1,7 @@
+# Interactive UI previews
+
+The ten static previews use **fictional demonstration content** and original AI-generated editorial images. They let a reviewer explore search, filters, details, saved items, comparison or a local bag, and request forms without a live backend. Form submissions and selections stay in the browser's local storage. They do not make real reservations, purchases, applications, or appointments.
+
+Run `node packages/demo-preview/build.mjs` from the repository root. Deploy each generated `packages/demo-preview/dist/<slug>` directory to its corresponding static Vercel project. The source apps in `apps/` and the NestJS/PostgreSQL business workflows remain separate. Do not use the preview data as real inventory or institutional information.
+
+Imagery was generated with the built-in image tool on 2026-12-11 from fictional, product-specific prompts. The source images are stored in `assets/` as optimized WebP files. Prompts covered: plated seasonal dining, contemporary residential interior, curated furniture objects, modern clinic interior, university courtyard, coastal villa, creative studio worktable, electric grand tourer, concrete and timber residence, and a design portfolio worktable. Nine additional six-panel contact sheets were generated for distinct menu dishes, homes, products, care settings, campus scenes, rooms, studio work, fictional vehicles, and architectural concepts. They were cropped into individual card images.

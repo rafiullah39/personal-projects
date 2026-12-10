@@ -1,5 +1,9 @@
 # Project status
 
+## Interactive preview checkpoint — 2026-12-11
+
+Ten UI-only interactive previews now include fictional demonstration content, original AI-generated imagery, and browser-only interactions. These previews are separate from the source apps' real NestJS/PostgreSQL workflows. They show the intended visual and interaction experience without claiming real inventory, reservations, orders, applications, appointments, or client projects. All ten preview browser checks pass at desktop and mobile widths; the complete monorepo build passes after local Prisma client generation. Static preview deployment is a review surface, not a production launch.
+
 Updated 2026-12-10.
 
 - GitHub repository: connected at `https://github.com/rafiullah39/personal-projects`; public by user choice, with `main` as default branch.

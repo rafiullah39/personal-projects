@@ -8,6 +8,7 @@
     "packages/*"
   ],
   "scripts": {
+    "build:demo": "node packages/demo-preview/build.mjs",
     "dev:restaurant": "npm run dev -w @personal-projects/restaurant",
     "dev:real-estate": "npm run dev -w @personal-projects/real-estate",
     "dev:ecommerce": "npm run dev -w @personal-projects/ecommerce",

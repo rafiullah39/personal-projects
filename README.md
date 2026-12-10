@@ -19,6 +19,10 @@ A collection of nine independent full-stack digital products and one portfolio, 
 
 `apps/` contains the frontends, `backend/` the shared NestJS API, `packages/` reusable code, and `docs/` product and engineering documentation. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for verified progress and [NEXT_TASK.md](NEXT_TASK.md) for the next milestone.
 
+## Interactive UI previews
+
+For visual review without a running API, `packages/demo-preview/` builds ten static concept sites with fictional sample content and original generated images. Run `npm run build:demo`, then serve a directory under `packages/demo-preview/dist/`. Search, filters, details, saved items, the sample bag/comparison, and request forms work in the browser; requests are stored only in local storage. They do not create real orders, reservations, appointments, applications, or inquiries. See [preview documentation](packages/demo-preview/README.md).
+
 ## Local development
 
 1. Install Node.js 20 or newer and Docker Compose.
