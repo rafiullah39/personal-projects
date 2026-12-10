@@ -27,4 +27,6 @@ A collection of nine independent full-stack digital products and one portfolio, 
 4. Run `npm run prisma:generate -w @personal-projects/api` and `npm run prisma:migrate -w @personal-projects/api -- --name setup` for a fresh local database. For an existing migration history, use `npx prisma migrate deploy --schema backend/prisma/schema.prisma`.
 5. Start the API with `npm run dev:api` and Saffron with `npm run dev:restaurant` in separate terminals.
 
+For optional local demonstration content, run `DATABASE_URL=... npm run seed:restaurant -w @personal-projects/api`. The seed is not run automatically and its menu entries must be reviewed or replaced before a client launch.
+
 The guest site runs on port 3000 and the API on port 4000 by default. The staff page is `/admin.html`. Create an administrator using the instructions in [deployment notes](docs/deployment/README.md). `npm run build`, `npm run test`, and `npm run test:e2e` run the available checks; tests require local PostgreSQL. Saffron is still under development and is not ready for production reservations.

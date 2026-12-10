@@ -2,7 +2,7 @@
 
 ## Guests
 
-Browse the menu, use search to narrow dishes, and select a dish for details. Review gallery images when staff have uploaded them. To request a table, enter your name, email, party size, and date/time; a success message appears only after the database stores the booking. Save the reference and private management token shown then. Enter the token in **Manage a reservation** to view or cancel the booking. Contact inquiries are stored for staff review; no automatic reply is sent yet.
+Browse the menu, use search and category filtering to narrow dishes, and select a dish for details. Review gallery images when staff have uploaded them. To request a table, enter your name, email, party size, and date/time; a success message appears only after the database stores the booking. Save the reference and private management token shown then. Enter the token in **Manage a reservation** to view or cancel the booking. Contact inquiries are stored for staff review; no automatic reply is sent yet.
 
 Bookings can fail if the restaurant has not configured that day's hours, the selected time is too soon/far away, the slot is outside hours, or capacity is full. Choose another available time or contact the restaurant after verified contact details are published.
 

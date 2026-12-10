@@ -23,3 +23,4 @@
 - Added administrator-only staff account creation/deactivation and last-admin protection.
 - Replaced the CSS plate illustration with an optimized original food image and added guest opening-hours display.
 - Added staff-managed restaurant profile with draft/published contact details and public display only after publication.
+- Added an optional PostgreSQL demonstration menu seed and guest category filtering; browser tests now cover menu search and dish details.

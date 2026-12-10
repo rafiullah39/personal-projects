@@ -4,19 +4,31 @@ const { randomBytes, scryptSync, randomUUID } = require('node:crypto');
 process.env.DATABASE_URL ??= 'postgresql://personal_projects:local_password@localhost:5432/personal_projects?schema=public';
 const db = new PrismaClient();
 let staffEmail;
+let testCategory;
+let testDish;
 const staffPassword = 'browser-test-password-123';
 test.beforeAll(async () => {
   staffEmail = `browser-${randomUUID()}@example.com`;
   const salt = randomBytes(16).toString('hex');
   await db.staffUser.create({ data: { email: staffEmail, passwordHash: `${salt}:${scryptSync(staffPassword, salt, 64).toString('hex')}`, role: 'ADMIN' } });
+  testCategory = await db.menuCategory.create({ data: { name: `Browser category ${randomUUID()}` } });
+  testDish = await db.dish.create({ data: { name: 'Browser Test Risotto', slug: `browser-test-${randomUUID()}`, description: 'A browser test dish with saffron and herbs.', priceCents: 2400, categoryId: testCategory.id } });
 });
-test.afterAll(async () => { await db.staffUser.delete({ where: { email: staffEmail } }); await db.$disconnect(); });
+test.afterAll(async () => { await db.dish.delete({ where: { id: testDish.id } }); await db.menuCategory.delete({ where: { id: testCategory.id } }); await db.staffUser.delete({ where: { email: staffEmail } }); await db.$disconnect(); });
 
 test('guest can view the site and staff workspace is protected', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /Every meal/ })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
-  await expect(page.getByText('The seasonal menu is being prepared.')).toBeVisible();
+  await expect(page.getByText('Browser Test Risotto')).toBeVisible();
+  await page.locator('#menu-category').selectOption(testCategory.name);
+  await expect(page.getByText('Browser Test Risotto')).toBeVisible();
+  await page.locator('#menu-search').fill('no matching dish exists');
+  await expect(page.getByText('No dishes match your search.')).toBeVisible();
+  await page.locator('#menu-search').fill('');
+  await page.locator('.dish').filter({ hasText: 'Browser Test Risotto' }).getByRole('button', { name: 'View details' }).click();
+  await expect(page.locator('#dish-dialog')).toContainText('A browser test dish');
+  await page.getByRole('button', { name: 'Close dish details' }).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   await page.goto('/admin.html');
   await expect(page.getByRole('heading', { name: 'Staff workspace' })).toBeVisible();

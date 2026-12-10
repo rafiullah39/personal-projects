@@ -5,7 +5,7 @@ app.innerHTML = `
   <header class="site-header"><a class="brand" href="#home">SAFFRON <span>EXPERIENCE</span></a><nav aria-label="Main navigation"><a href="#story">Our story</a><a href="#menu">Menu</a><a href="#visit">Visit</a></nav><a class="header-cta" href="#reserve">Reserve a table <span aria-hidden="true">↗</span></a></header>
   <main id="home"><section class="hero"><div class="hero-copy"><p class="eyebrow">AN INVITATION TO SLOW DOWN · EST. 2024</p><h1>Every meal<br>has a <em>story.</em></h1><p class="hero-intro">Seasonal ingredients. Honest craft. An evening that stays with you long after the last course.</p><div class="hero-actions"><a class="button" href="#reserve">Book your table <span aria-hidden="true">↗</span></a><a class="text-link" href="#menu">Explore the menu <span aria-hidden="true">↓</span></a></div></div><div class="hero-art"><img class="hero-photo" src="/images/saffron-risotto.webp" alt="An artfully plated saffron risotto on a ceramic plate" fetchpriority="high"><p class="art-caption">GOOD FOOD. GOOD COMPANY.</p></div><div class="hero-bottom"><span>01 / 03 — THE EXPERIENCE</span><span>SCROLL TO DISCOVER ↓</span></div></section>
   <section id="story" class="story"><p class="eyebrow">THE SAFFRON WAY</p><h2>Made with intention.<br><em>Shared with joy.</em></h2><p>We believe the best moments happen around a table. Our kitchen follows the seasons, honors the ingredients, and makes room for everyone.</p></section>
-  <section id="menu" class="menu"><div class="section-heading"><div><p class="eyebrow">FROM OUR KITCHEN</p><h2>A taste of <em>what's in season.</em></h2></div><span>Fresh ingredients. Thoughtful plates.</span></div><div class="menu-tools"><label>Search the menu <input id="menu-search" type="search" placeholder="Search dishes"></label></div><div id="menu-state" class="menu-state" aria-live="polite">Loading the menu…</div></section>
+  <section id="menu" class="menu"><div class="section-heading"><div><p class="eyebrow">FROM OUR KITCHEN</p><h2>A taste of <em>what's in season.</em></h2></div><span>Fresh ingredients. Thoughtful plates.</span></div><div class="menu-tools"><label>Search the menu <input id="menu-search" type="search" placeholder="Search dishes"></label><label>Category <select id="menu-category"><option value="">All dishes</option></select></label></div><div id="menu-state" class="menu-state" aria-live="polite">Loading the menu…</div></section>
   <section class="gallery-section"><p class="eyebrow">A LOOK INSIDE</p><h2>At the <em>table.</em></h2><div id="gallery-state" class="gallery-grid" aria-live="polite">Loading gallery…</div></section><dialog id="dish-dialog"><button id="close-dish" type="button" aria-label="Close dish details">×</button><div id="dish-detail"></div></dialog>
   <section id="reserve" class="reserve"><p class="eyebrow">YOUR SEAT AWAITS</p><h2>Make an evening <em>of it.</em></h2><p>Choose a time and we’ll save your request immediately.</p><form id="reservation-form" class="reservation-form"><label>Your name<input name="guestName" required minlength="2" maxlength="100" autocomplete="name"></label><label>Email<input name="guestEmail" type="email" required autocomplete="email"></label><label>Party size<input name="partySize" type="number" min="1" max="12" value="2" required></label><label>Date and time<input name="startsAt" type="datetime-local" step="1800" required></label><button type="submit">Request a table ↗</button></form><p id="reservation-state" role="status" aria-live="polite"></p><div class="manage-booking"><h3>Manage a reservation</h3><p>Enter the private management token you received when booking.</p><form id="manage-form"><label>Management token<input name="token" required minlength="64" maxlength="64" autocomplete="off"></label><button type="submit">Find reservation</button></form><div id="manage-state" role="status" aria-live="polite"></div></div></section>
   <section class="contact"><p class="eyebrow">GET IN TOUCH</p><h2>Ask us <em>anything.</em></h2><form id="contact-form" class="reservation-form"><label>Your name<input name="name" required minlength="2"></label><label>Email<input name="email" type="email" required></label><label class="message-label">Message<textarea name="message" required minlength="10"></textarea></label><button type="submit">Send inquiry ↗</button></form><p id="contact-state" role="status" aria-live="polite"></p></section>
@@ -15,11 +15,12 @@ app.innerHTML = `
 const api = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
 const menuState = document.querySelector('#menu-state');
 const search = document.querySelector('#menu-search');
+const categorySelect = document.querySelector('#menu-category');
 let dishes = [];
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 function renderMenu() {
   const term = search.value.trim().toLowerCase();
-  const shown = dishes.filter((dish) => dish.name.toLowerCase().includes(term));
+  const shown = dishes.filter((dish) => dish.name.toLowerCase().includes(term) && (!categorySelect.value || dish.category.name === categorySelect.value));
   menuState.innerHTML = shown.length
     ? `<div class="dish-grid">${shown.map((dish) => `<article class="dish"><p class="eyebrow">${escapeHtml(dish.category.name)}</p><h3>${escapeHtml(dish.name)}</h3><p>${escapeHtml(dish.description)}</p><strong>${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(dish.priceCents / 100)}</strong><button type="button" data-dish="${escapeHtml(dish.slug)}">View details</button></article>`).join('')}</div>`
     : '<p>No dishes match your search. Please try another name.</p>';
@@ -27,10 +28,14 @@ function renderMenu() {
 fetch(`${api}/api/restaurant/menu`).then(async (response) => {
   if (!response.ok) throw new Error('Menu unavailable');
   dishes = await response.json();
-  if (dishes.length) renderMenu();
+  if (dishes.length) {
+    for (const name of [...new Set(dishes.map((dish) => dish.category.name))]) { const option = document.createElement('option'); option.value = name; option.textContent = name; categorySelect.append(option); }
+    renderMenu();
+  }
   else menuState.textContent = 'The seasonal menu is being prepared. Please check back soon.';
 }).catch(() => { menuState.textContent = 'The menu could not be loaded. Please try again later.'; });
 search.addEventListener('input', () => { if (dishes.length) renderMenu(); });
+categorySelect.addEventListener('change', () => { if (dishes.length) renderMenu(); });
 
 const form = document.querySelector('#reservation-form');
 const reservationState = document.querySelector('#reservation-state');

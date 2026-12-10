@@ -8,7 +8,8 @@
     "test": "npm run build && jest",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
-    "admin:create": "node scripts/create-admin.js"
+    "admin:create": "node scripts/create-admin.js",
+    "seed:restaurant": "node scripts/seed-restaurant.js"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.0",
