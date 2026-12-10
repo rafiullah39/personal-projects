@@ -5,7 +5,7 @@
 - Search accepts valid check-in/check-out dates and guest count, rejects invalid ranges and capacity overflow, and returns room types with available unit count and rate breakdown.
 - Booking persists guest contact, room type, date range, guest count, quoted amount/currency, reference, status, and inventory allocation.
 - Unique booking references and private management credentials are generated securely; only credential hashes are persisted.
-- Admin CRUD manages room types, physical rooms, seasonal date-range prices, offers, services, profile/contact details, and approved HTTPS gallery URLs.
+- Admin CRUD manages room types, physical rooms, seasonal date-range prices, offers, services, profile/contact details, and verified image uploads. Guest inquiries are persisted for staff triage.
 - Admin users list/filter bookings, update allowed statuses, record payment state without asserting capture, and view occupancy totals.
 - All writes validate input and use transaction boundaries around inventory and audit changes.
 - Staff can record offline payments already verified by the property; totals cannot exceed the quoted total. This does not indicate payment-provider verification or card capture.

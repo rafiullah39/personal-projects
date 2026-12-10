@@ -16,7 +16,9 @@
     "dev:api": "npm run start:dev -w @personal-projects/api",
     "build": "npm run build --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "test:e2e": "playwright test"
+    "test:e2e": "npm run test:e2e:desktop && npm run test:e2e:mobile",
+    "test:e2e:desktop": "playwright test --project=desktop",
+    "test:e2e:mobile": "playwright test --project=mobile"
   },
   "engines": {
     "node": ">=20"

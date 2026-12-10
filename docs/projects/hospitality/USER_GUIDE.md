@@ -6,4 +6,4 @@ Choose check-in/out dates and guest count, review room capacity, inventory and f
 
 ## Staff
 
-Sign in through the staff console. Configure property profile, room types, physical rooms, rates, offers, services and approved HTTPS gallery URLs. Review reservations and perform only allowed status transitions. Use occupancy reporting for a chosen date interval. Payment records are for offline funds already verified by staff; never treat them as card capture or payment-provider confirmation.
+Sign in through the staff console. Configure property profile, room types, physical rooms, rates, offers, services, and verified PNG/JPEG/WebP room photos (8 MB maximum with descriptive alt text). Review guest inquiries and update their triage status. Review reservations and perform only allowed status transitions. Use occupancy reporting for a chosen date interval. Payment records are for offline funds already verified by staff; never treat them as card capture or payment-provider confirmation.

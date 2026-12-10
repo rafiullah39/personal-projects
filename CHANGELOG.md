@@ -51,3 +51,7 @@
 - Verified Future Campus: education API integration suite (4), full API suite (17), both browser viewport suites (20 total), workspace production builds, Prisma migration status, and whitespace checks pass. Fixed the E2E setup to wait for the exact class and faculty options before submitting, and made a shared-database admin assertion depend on active admin count.
 
 - Escape the Ordinary checkpoint: built and verified room search, seasonal pricing, serializable allocation, customer token management/cancellation, admin room/rate/offer/service/profile tools, manual payment records, and occupancy reports; 18 API checks and the 24 existing desktop/mobile journeys pass, with migration status clean.
+
+- Escape the Ordinary checkpoint: added moderated guest inquiries and staff triage, verified room image uploads with accessible alt text and image delivery, and desktop/mobile axe coverage for public and admin pages. Corrected low contrast and landmark issues. 19 API checks, 26 browser checks, workspace builds and 17 database migrations are verified.
+
+- Escape the Ordinary core implementation checkpoint is complete for the token-based guest model: rate-checked bookings, date policy, inquiry triage, verified image uploads, staff reservation/occupancy/payment-note workflows and moderation are documented and tested. Public and admin axe scans pass; production property content, storage, privacy terms, email and provider payment configuration are explicit launch blockers.

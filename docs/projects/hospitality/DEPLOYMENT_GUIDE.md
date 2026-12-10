@@ -7,3 +7,6 @@
 5. Add real property details, approved content, accurate timezone/currency/policies and inventory only after the operator verifies them.
 6. Keep card data out of the app; configure a payment provider and signed webhooks before recording captured payments.
 7. Test backup restoration and concurrent booking conflict behavior before opening reservations.
+
+
+Room image bytes are stored under `HOTEL_UPLOAD_DIR` (default `uploads/hotel`). Configure a durable, backed-up volume at that path before production use; PostgreSQL stores only file metadata. Guest inquiries are persisted in PostgreSQL and require retention/privacy policy review before a live launch.

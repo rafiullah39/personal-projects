@@ -12,3 +12,6 @@
 - 2026-12-10: Replaced the temporary shared staff token with database-backed ADMIN and MANAGER accounts, salted scrypt password hashes, and 12-hour revocable sessions.
 - 2026-12-10: Store gallery files on local disk during development with database metadata and strict image type/size checks; production deployment requires durable object storage.
 - 2026-12-10: Apply in-memory rate limits during development; distributed production rate limits remain a deployment task.
+
+- Escape the Ordinary guest reservation management uses a high-entropy, one-time-displayed 256-bit booking code stored only as a SHA-256 hash, rather than guest accounts and password recovery. This keeps public booking usable without collecting a reusable password; email delivery remains an operator-configured launch requirement.
+- Escape the Ordinary hotel image bytes use a configurable local `HOTEL_UPLOAD_DIR` with signature checks, size limits, randomized filenames, and database metadata. Production requires a durable backed-up volume or object storage.

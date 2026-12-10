@@ -11,7 +11,7 @@ A collection of nine independent full-stack digital products and one portfolio, 
 | `ecommerce-website` | Urban Experience — ecommerce | Core workflows built; launch prep open |
 | `healthcare-website` | Health Beyond Limits — healthcare | Planned |
 | `education-website` | Future Campus — education | Core workflow built; institutional setup open |
-| `hotel-website` | Escape the Ordinary — hospitality | In development |
+| `hotel-website` | Escape the Ordinary — hospitality | Core foundation complete; launch configuration remains |
 | `digital-agency-website` | Creative Universe — agency | Planned |
 | `automotive-showroom` | AutoVerse — automotive | Planned |
 | `architecture-studio` | Form & Space — architecture | Planned |

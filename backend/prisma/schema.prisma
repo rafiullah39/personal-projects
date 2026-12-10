@@ -714,6 +714,7 @@ model HotelRoomType {
   capacity      Int
   amenities     String[]
   galleryUrls   String[]           @default([])
+  images        HotelRoomImage[]
   baseRateMinor Int
   currency      String             @default("USD")
   active        Boolean            @default(false)
@@ -724,6 +725,33 @@ model HotelRoomType {
   updatedAt     DateTime           @updatedAt
 
   @@index([active, capacity])
+}
+
+model HotelRoomImage {
+  id          String        @id @default(cuid())
+  roomTypeId  String
+  roomType    HotelRoomType @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+  fileName    String        @unique
+  mimeType    String
+  alt         String
+  sortOrder   Int           @default(0)
+  createdAt   DateTime      @default(now())
+
+  @@index([roomTypeId, sortOrder])
+}
+
+model HotelInquiry {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String
+  message   String
+  status    String   @default("NEW")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
 }
 
 model HotelRoom {
