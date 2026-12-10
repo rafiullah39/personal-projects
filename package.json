@@ -15,6 +15,7 @@
     "dev:hotel": "npm run dev -w @personal-projects/hospitality",
     "dev:agency": "npm run dev -w @personal-projects/digital-agency",
     "dev:automotive": "npm run dev -w @personal-projects/automotive",
+    "dev:architecture": "npm run dev -w @personal-projects/architecture",
     "dev:api": "npm run start:dev -w @personal-projects/api",
     "build": "npm run build --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",

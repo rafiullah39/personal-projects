@@ -14,7 +14,7 @@ A collection of nine independent full-stack digital products and one portfolio, 
 | `hotel-website` | Escape the Ordinary — hospitality | Core foundation complete; launch configuration remains |
 | `digital-agency-website` | Creative Universe — agency | Core workflows built; launch prep open |
 | `automotive-showroom` | AutoVerse — automotive | Core workflows built; dealer setup open |
-| `architecture-studio` | Form & Space — architecture | Planned |
+| `architecture-studio` | Form & Space — architecture | Core workflows built; studio setup open |
 | `portfolio` | Personal Projects — collection portfolio | Planned |
 
 `apps/` contains the frontends, `backend/` the shared NestJS API, `packages/` reusable code, and `docs/` product and engineering documentation. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for verified progress and [NEXT_TASK.md](NEXT_TASK.md) for the next milestone.

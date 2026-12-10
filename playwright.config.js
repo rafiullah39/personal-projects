@@ -16,7 +16,7 @@ module.exports = defineConfig({
   ],
   webServer: [
     {
-      command: 'DATABASE_URL=postgresql://personal_projects:local_password@localhost:5432/personal_projects?schema=public PORT=4100 AUTH_LOGIN_RATE_LIMIT=120 FRONTEND_ORIGINS=http://127.0.0.1:3100,http://127.0.0.1:3101,http://127.0.0.1:3102,http://127.0.0.1:3104,http://127.0.0.1:3105,http://127.0.0.1:3106,http://127.0.0.1:3107 RESTAURANT_TIME_ZONE=UTC npm run dev:api',
+      command: 'DATABASE_URL=postgresql://personal_projects:local_password@localhost:5432/personal_projects?schema=public PORT=4100 AUTH_LOGIN_RATE_LIMIT=120 FRONTEND_ORIGINS=http://127.0.0.1:3100,http://127.0.0.1:3101,http://127.0.0.1:3102,http://127.0.0.1:3104,http://127.0.0.1:3105,http://127.0.0.1:3106,http://127.0.0.1:3107,http://127.0.0.1:3108 RESTAURANT_TIME_ZONE=UTC npm run dev:api',
       url: 'http://127.0.0.1:4100/api/health', timeout: 30000, reuseExistingServer: false,
     },
     {
@@ -46,6 +46,10 @@ module.exports = defineConfig({
     {
       command: 'cd apps/automotive-showroom && VITE_API_URL=http://127.0.0.1:4100 ../../node_modules/.bin/vite --host 127.0.0.1 --port 3107',
       url: 'http://127.0.0.1:3107', timeout: 30000, reuseExistingServer: false,
+    },
+    {
+      command: 'cd apps/architecture-studio && VITE_API_URL=http://127.0.0.1:4100 ../../node_modules/.bin/vite --host 127.0.0.1 --port 3108',
+      url: 'http://127.0.0.1:3108', timeout: 30000, reuseExistingServer: false,
     },
   ],
 });

@@ -87,6 +87,7 @@ model StaffUser {
   educationFaculty EducationFaculty?
   agencyAssignedLeads AgencyInquiry[] @relation("AgencyLeadAssignee")
   automotiveAssignedLeads AutomotiveInquiry[] @relation("AutomotiveLeadAssignee")
+  architectureAssignedLeads ArchitectureInquiry[] @relation("ArchitectureLeadAssignee")
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 }
@@ -1122,4 +1123,104 @@ model AutomotiveTestDrive {
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
   @@index([status, preferredAt])
+}
+
+model ArchitectureProject {
+  id              String               @id @default(cuid())
+  slug            String               @unique
+  title           String
+  category        String
+  clientName      String?
+  location        String?
+  completionYear  Int?
+  areaSqM         Decimal?             @db.Decimal(10, 2)
+  summary         String
+  description     String
+  materials       String[]             @default([])
+  specifications  Json
+  featured        Boolean              @default(false)
+  published       Boolean              @default(false)
+  archivedAt      DateTime?
+  seoTitle        String?
+  seoDescription  String?
+  images          ArchitectureImage[]
+  inquiries       ArchitectureInquiry[]
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  @@index([published, archivedAt, category, completionYear])
+  @@index([featured, published])
+}
+
+model ArchitectureImage {
+  id        String             @id @default(cuid())
+  projectId String
+  project   ArchitectureProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String
+  sortOrder Int                @default(0)
+  visible   Boolean            @default(true)
+  createdAt DateTime           @default(now())
+  @@index([projectId, visible, sortOrder])
+}
+
+model ArchitectureService {
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  title          String
+  summary        String
+  body           String
+  sortOrder      Int      @default(0)
+  published      Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  @@index([published, sortOrder])
+}
+
+model ArchitectureTeamMember {
+  id          String   @id @default(cuid())
+  name        String
+  role        String
+  biography   String
+  portraitUrl String?
+  sortOrder   Int      @default(0)
+  published   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([published, sortOrder])
+}
+
+model ArchitectureInquiry {
+  id              String             @id @default(cuid())
+  projectId       String?
+  project         ArchitectureProject? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  name            String
+  email           String
+  phone           String?
+  projectType     String
+  inquiryType     String             @default("QUOTE")
+  message         String
+  budgetRange     String?
+  timeframe       String?
+  preferredAt     DateTime?
+  consultationSlotId String?          @unique
+  consultationSlot ArchitectureConsultationSlot? @relation(fields: [consultationSlotId], references: [id], onDelete: SetNull)
+  status          String             @default("NEW")
+  assignedStaffId String?
+  assignedStaff   StaffUser?         @relation("ArchitectureLeadAssignee", fields: [assignedStaffId], references: [id], onDelete: SetNull)
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  @@index([status, createdAt])
+  @@index([assignedStaffId, status])
+}
+
+model ArchitectureConsultationSlot {
+  id        String              @id @default(cuid())
+  startsAt  DateTime
+  endsAt    DateTime
+  timezone  String
+  active    Boolean             @default(true)
+  booking   ArchitectureInquiry?
+  createdAt DateTime            @default(now())
+  @@unique([startsAt, endsAt])
+  @@index([active, startsAt])
 }
