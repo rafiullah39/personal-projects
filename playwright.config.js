@@ -16,12 +16,16 @@ module.exports = defineConfig({
   ],
   webServer: [
     {
-      command: 'DATABASE_URL=postgresql://personal_projects:local_password@localhost:5432/personal_projects?schema=public PORT=4100 FRONTEND_ORIGIN=http://127.0.0.1:3100 RESTAURANT_TIME_ZONE=UTC npm run dev:api',
+      command: 'DATABASE_URL=postgresql://personal_projects:local_password@localhost:5432/personal_projects?schema=public PORT=4100 FRONTEND_ORIGINS=http://127.0.0.1:3100,http://127.0.0.1:3101 RESTAURANT_TIME_ZONE=UTC npm run dev:api',
       url: 'http://127.0.0.1:4100/api/health', timeout: 30000, reuseExistingServer: false,
     },
     {
       command: 'cd apps/restaurant-website && VITE_API_URL=http://127.0.0.1:4100 ../../node_modules/.bin/vite --host 127.0.0.1 --port 3100',
       url: 'http://127.0.0.1:3100', timeout: 30000, reuseExistingServer: false,
+    },
+    {
+      command: 'cd apps/real-estate-website && VITE_API_URL=http://127.0.0.1:4100 ../../node_modules/.bin/vite --host 127.0.0.1 --port 3101',
+      url: 'http://127.0.0.1:3101', timeout: 30000, reuseExistingServer: false,
     },
   ],
 });
