@@ -1,0 +1,61 @@
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+import { PrismaService } from '../prisma.service';
+import { ListPropertiesDto } from './list-properties.dto';
+import { PropertyInquiryDto, ViewingRequestDto } from './property-lead.dto';
+
+@Injectable()
+export class RealEstateService {
+  constructor(private readonly db: PrismaService) {}
+
+  async list(input: ListPropertiesDto) {
+    if (input.minPrice && input.maxPrice && Number(input.minPrice) > Number(input.maxPrice)) throw new BadRequestException('Minimum price exceeds maximum price.');
+    const page = input.page ?? 1;
+    const limit = input.limit ?? 12;
+    const where: Prisma.PropertyWhereInput = {
+      status: 'ACTIVE',
+      ...(input.location ? { OR: [{ city: { contains: input.location, mode: 'insensitive' } }, { location: { contains: input.location, mode: 'insensitive' } }] } : {}),
+      ...(input.propertyType ? { propertyType: input.propertyType } : {}),
+      ...(input.listingType ? { listingType: input.listingType } : {}),
+      ...(input.bedrooms !== undefined ? { bedrooms: { gte: input.bedrooms } } : {}),
+      ...(input.bathrooms !== undefined ? { bathrooms: { gte: input.bathrooms } } : {}),
+      ...(input.minPrice || input.maxPrice ? { price: { ...(input.minPrice ? { gte: input.minPrice } : {}), ...(input.maxPrice ? { lte: input.maxPrice } : {}) } } : {}),
+    };
+    const orderBy: Prisma.PropertyOrderByWithRelationInput = input.sort === 'price-asc' ? { price: 'asc' } : input.sort === 'price-desc' ? { price: 'desc' } : { createdAt: 'desc' };
+    const [items, total] = await this.db.$transaction([
+      this.db.property.findMany({ where, orderBy, skip: (page - 1) * limit, take: limit, select: { id: true, slug: true, title: true, price: true, propertyType: true, listingType: true, status: true, location: true, city: true, bedrooms: true, bathrooms: true, areaSqM: true, featured: true, images: { take: 1, orderBy: { sortOrder: 'asc' }, select: { id: true, alt: true } } } }),
+      this.db.property.count({ where }),
+    ]);
+    return { items, total, page, limit, pages: Math.ceil(total / limit) };
+  }
+
+  async detail(slug: string) {
+    const row = await this.db.property.findFirst({ where: { slug, status: 'ACTIVE' }, include: { images: { orderBy: { sortOrder: 'asc' }, select: { id: true, alt: true } }, agent: { select: { id: true, fullName: true, bio: true, avatarUrl: true, email: true, phone: true } } } });
+    if (!row) throw new NotFoundException('Property not found.');
+    return row;
+  }
+
+  agents() { return this.db.agentProfile.findMany({ where: { active: true }, select: { id: true, fullName: true, bio: true, avatarUrl: true, email: true, phone: true }, orderBy: { fullName: 'asc' } }); }
+
+  private async activeProperty(slug: string) {
+    const property = await this.db.property.findFirst({ where: { slug, status: 'ACTIVE' }, select: { id: true } });
+    if (!property) throw new NotFoundException('Property not found.');
+    return property;
+  }
+
+  async inquire(slug: string, input: PropertyInquiryDto) {
+    const property = await this.activeProperty(slug);
+    const lead = await this.db.propertyInquiry.create({ data: { propertyId: property.id, name: input.name.trim(), email: input.email.trim().toLowerCase(), phone: input.phone?.trim() || null, message: input.message.trim() } });
+    return { id: lead.id, status: lead.status, createdAt: lead.createdAt };
+  }
+
+  async requestViewing(slug: string, input: ViewingRequestDto) {
+    const property = await this.activeProperty(slug);
+    const requestedAt = new Date(input.requestedAt);
+    if (Number.isNaN(requestedAt.getTime()) || requestedAt.getTime() < Date.now() + 60 * 60 * 1000 || requestedAt.getTime() > Date.now() + 90 * 24 * 60 * 60 * 1000) {
+      throw new BadRequestException('Choose a viewing time between one hour and 90 days from now.');
+    }
+    const viewing = await this.db.viewingAppointment.create({ data: { propertyId: property.id, name: input.name.trim(), email: input.email.trim().toLowerCase(), phone: input.phone?.trim() || null, requestedAt } });
+    return { id: viewing.id, status: viewing.status, requestedAt: viewing.requestedAt };
+  }
+}

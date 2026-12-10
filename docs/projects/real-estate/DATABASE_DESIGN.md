@@ -1,0 +1,3 @@
+# Beyond Properties — database design
+
+Planned tables: `Property` (slug, title, description, price, type, listing type, status, location text, optional coordinates, room counts, floor area, assigned agent); `PropertyImage` (file reference, alt text, order); `AgentProfile` (name, public contact, bio, active state); `Favorite` (visitor/account key and property composite uniqueness); `PropertyInquiry` (property, contact, message, status); and `ViewingAppointment` (property, contact, requested time, status). Index publish/status and location fields for search, price for filtering, agent assignment for dashboards, and appointment time for scheduling. Keep contact records under a client-approved retention policy. Version every schema change through Prisma migrations.

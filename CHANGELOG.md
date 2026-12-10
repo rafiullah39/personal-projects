@@ -30,3 +30,6 @@
 - Added staff menu browser journeys on desktop/mobile and restrained GSAP motion that preserves text contrast.
 - Verified all seven restaurant migrations against a fresh disposable database.
 - Added keyboard/reduced-motion checks; all 12 desktop/mobile browser tests pass.
+- Created Beyond Properties documentation, PostgreSQL models/migration, and a distinct responsive storefront with clearly labeled illustrative imagery.
+- Added active property search/detail and agent APIs with filtering, pagination, validation, and draft isolation.
+- Added database-backed inquiry and viewing requests with validation, rate limits, frontend forms, and integration checks; all 7 API tests and the monorepo build pass.

@@ -1,0 +1,3 @@
+# Beyond Properties — system architecture
+
+The Vite frontend lives in `apps/real-estate-website` and consumes a dedicated NestJS real-estate module in the shared API. Prisma/PostgreSQL own Property, PropertyImage, AgentProfile, Favorite, PropertyInquiry, and ViewingAppointment records. Public APIs expose published listings and safe agent details. Agent/admin APIs require scoped authentication and record ownership checks. Media storage and map provider are adapters configured through environment variables. Missing map credentials or coordinates suppress map controls rather than fabricating points.

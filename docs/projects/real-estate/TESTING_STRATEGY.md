@@ -1,0 +1,3 @@
+# Beyond Properties — testing strategy
+
+Unit tests cover filter parsing and authorization rules. PostgreSQL-backed API tests cover listing CRUD, search/filter/sort, favorites, inquiry and viewing persistence, ownership, and status transitions. Playwright tests cover desktop/mobile discovery, property detail, lead forms, agent dashboard, keyboard access, and automated WCAG checks. Test map display only with configured provider credentials and verified coordinates; otherwise verify the unavailable state. Production checks include media durability, performance, backups, and deployment smoke tests. No tests are claimed as passing yet.
