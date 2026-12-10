@@ -28,3 +28,5 @@
 - Added concurrent booking capacity coverage and automated desktop/mobile WCAG checks; adjusted text contrast to pass.
 - Added staff-created reservations, configurable gallery storage path, and published Restaurant structured metadata.
 - Added staff menu browser journeys on desktop/mobile and restrained GSAP motion that preserves text contrast.
+- Verified all seven restaurant migrations against a fresh disposable database.
+- Added keyboard/reduced-motion checks; all 12 desktop/mobile browser tests pass.

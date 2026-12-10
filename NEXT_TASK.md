@@ -1,6 +1,6 @@
 # Next task
 
-1. Complete Saffron password recovery, audit logging, and distributed login rate limits. Staff account creation/deactivation, roles, sessions, and basic in-memory rate limits are in place.
-2. Enter verified business contact/location details through the new staff profile editor, add additional approved photography, polish remaining pages, and configure durable image storage/backups via `RESTAURANT_UPLOAD_DIR`. Dish details and local gallery upload are implemented.
-3. Add abuse controls, reservation notifications, manual keyboard/screen-reader checks and deployment checks. Staff menu browser workflows now pass. Automated WCAG checks pass. Guest booking/cancellation browser journeys pass.
-4. Complete Saffron acceptance checks and production gaps, then document and develop Beyond Properties. The initial Saffron documentation package is in place.
+1. Start Beyond Properties milestone A: documentation, distinct visual system, Vite app, real estate Prisma models/migration, and NestJS module.
+2. Complete Beyond Properties listing/search/detail, inquiry and viewing workflows, then authenticated agent/admin operations and integration tests before moving to Urban Experience.
+3. Prepare Saffron for a client launch when verified venue details, approved imagery/menu content, durable gallery storage, and deployment credentials are available. Do not represent its local demo as a live restaurant.
+4. Continue the remaining products in the documented development order, updating these continuity files and pushing each verified milestone.

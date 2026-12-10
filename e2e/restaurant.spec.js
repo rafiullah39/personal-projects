@@ -149,3 +149,16 @@ test('staff can create, edit, and archive a menu item', async ({ page }) => {
     if (categoryId) await db.menuCategory.delete({ where: { id: categoryId } });
   }
 });
+
+test('dish dialog works by keyboard and reduced motion is honored', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const dishButton = page.locator('.dish').filter({ hasText: 'Browser Test Risotto' }).getByRole('button', { name: 'View details' });
+  await dishButton.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#dish-dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#dish-dialog')).toBeHidden();
+  const transform = await page.locator('.story h2').evaluate((element) => getComputedStyle(element).transform);
+  expect(transform).toBe('none');
+});
