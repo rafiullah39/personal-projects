@@ -8,6 +8,10 @@ const status = document.querySelector('#results-status');
 const moreButton = document.querySelector('#more-button');
 let pageNumber = 1;
 let currentParams = new URLSearchParams();
+const visitorKey = (() => { let key = localStorage.getItem('beyond-visitor-key'); if (!key || !/^[a-f0-9]{64}$/i.test(key)) { key = [...crypto.getRandomValues(new Uint8Array(32))].map((byte) => byte.toString(16).padStart(2, '0')).join(''); localStorage.setItem('beyond-visitor-key', key); } return key; })();
+const favoriteSlugs = new Set();
+fetch(`${api}/api/real-estate/favorites?visitorKey=${visitorKey}`).then((response) => response.ok ? response.json() : Promise.reject()).then(({ slugs }) => { slugs.forEach((slug) => favoriteSlugs.add(slug)); syncFavorites(); }).catch(() => {});
+function syncFavorites() { document.querySelectorAll('[data-favorite-slug]').forEach((button) => { const saved = favoriteSlugs.has(button.dataset.favoriteSlug); button.textContent = saved ? 'Saved ♥' : 'Save ♥'; button.setAttribute('aria-pressed', String(saved)); }); }
 const formatPrice = (value) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(Number(value));
 async function loadProperties(reset = true) {
   if (reset) { pageNumber = 1; grid.replaceChildren(); currentParams = new URLSearchParams(Object.entries(Object.fromEntries(new FormData(form))).filter(([, value]) => value)); }
@@ -27,8 +31,10 @@ async function loadProperties(reset = true) {
       const specs = document.createElement('p'); specs.className = 'specs'; specs.textContent = `${property.bedrooms ?? '—'} beds · ${property.bathrooms ?? '—'} baths`;
       const price = document.createElement('strong'); price.textContent = formatPrice(property.price);
       const button = document.createElement('button'); button.textContent = 'View property ↗'; button.dataset.slug = property.slug;
-      text.append(label, title, location, specs, price, button); card.append(visual, text); grid.append(card);
+      const favorite = document.createElement('button'); favorite.type = 'button'; favorite.dataset.favoriteSlug = property.slug; favorite.className = 'favorite-button';
+      text.append(label, title, location, specs, price, button, favorite); card.append(visual, text); grid.append(card);
     }
+    syncFavorites();
     status.textContent = body.total ? `${body.total} ${body.total === 1 ? 'property' : 'properties'} found` : 'No properties match these filters. Try a broader search.';
     moreButton.hidden = pageNumber >= body.pages;
   } catch (error) { status.textContent = error.message || 'Could not load properties. Please try again.'; }
@@ -38,6 +44,13 @@ moreButton.addEventListener('click', () => { pageNumber += 1; loadProperties(fal
 loadProperties();
 const dialog = document.querySelector('#property-dialog');
 grid.addEventListener('click', async (event) => {
+  const favoriteButton = event.target.closest('[data-favorite-slug]');
+  if (favoriteButton) {
+    const slug = favoriteButton.dataset.favoriteSlug; const saved = favoriteSlugs.has(slug); favoriteButton.disabled = true;
+    try { const response = await fetch(`${api}/api/real-estate/properties/${encodeURIComponent(slug)}/favorite`, { method: saved ? 'DELETE' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ visitorKey }) }); if (!response.ok) throw new Error('Could not update saved properties.'); if (saved) favoriteSlugs.delete(slug); else favoriteSlugs.add(slug); syncFavorites(); }
+    catch (error) { status.textContent = error.message; } finally { favoriteButton.disabled = false; }
+    return;
+  }
   const slug = event.target.closest('[data-slug]')?.dataset.slug; if (!slug) return;
   const detail = document.querySelector('#property-detail'); detail.textContent = 'Loading property…'; dialog.showModal();
   try {

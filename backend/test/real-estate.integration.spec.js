@@ -17,6 +17,7 @@ beforeAll(async () => {
   property = await db.property.create({ data: { slug: `test-home-${randomUUID()}`, title: 'Harbor Residence', description: 'A real integration test listing.', price: '425000.00', propertyType: 'APARTMENT', listingType: 'SALE', status: 'ACTIVE', location: 'Harbor District', city: 'Testville', countryCode: 'US', bedrooms: 3, bathrooms: 2, agentId: agent.id } });
 });
 afterAll(async () => {
+  await db.propertyFavorite.deleteMany({ where: { propertyId: property.id } });
   await db.propertyInquiry.deleteMany({ where: { propertyId: property.id } });
   await db.viewingAppointment.deleteMany({ where: { propertyId: property.id } });
   await db.property.delete({ where: { id: property.id } });
@@ -61,5 +62,20 @@ describe('real estate listing API', () => {
     expect((await db.viewingAppointment.findUnique({ where: { id: viewing.body.id } })).requestedAt.toISOString()).toBe(requestedAt);
     await db.property.update({ where: { id: property.id }, data: { status: 'DRAFT' } });
     await request(server).post(`${base}/inquiries`).send({ name: 'Taylor Buyer', email: 'taylor@example.com', message: 'Please send me the property brochure.' }).expect(404);
+  });
+
+  it('stores private visitor favorites and isolates them by key', async () => {
+    await db.property.update({ where: { id: property.id }, data: { status: 'ACTIVE' } });
+    const server = app.getHttpServer(); const key = 'a'.repeat(64); const other = 'b'.repeat(64);
+    await request(server).post(`/api/real-estate/properties/${property.slug}/favorite`).send({ visitorKey: 'weak' }).expect(400);
+    await request(server).post(`/api/real-estate/properties/${property.slug}/favorite`).send({ visitorKey: key }).expect(201);
+    await request(server).post(`/api/real-estate/properties/${property.slug}/favorite`).send({ visitorKey: key }).expect(201);
+    const mine = await request(server).get('/api/real-estate/favorites').query({ visitorKey: key }).expect(200);
+    expect(mine.body.slugs).toEqual([property.slug]);
+    const theirs = await request(server).get('/api/real-estate/favorites').query({ visitorKey: other }).expect(200);
+    expect(theirs.body.slugs).toEqual([]);
+    expect((await db.propertyFavorite.findFirst({ where: { propertyId: property.id } })).visitorKeyHash).not.toBe(key);
+    await request(server).delete(`/api/real-estate/properties/${property.slug}/favorite`).send({ visitorKey: key }).expect(200);
+    expect((await request(server).get('/api/real-estate/favorites').query({ visitorKey: key })).body.slugs).toEqual([]);
   });
 });

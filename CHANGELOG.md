@@ -34,3 +34,4 @@
 - Added active property search/detail and agent APIs with filtering, pagination, validation, and draft isolation.
 - Added database-backed inquiry and viewing requests with validation, rate limits, frontend forms, and integration checks; all 7 API tests and the monorepo build pass.
 - Added Beyond desktop/mobile Playwright journeys for search, inquiry, and viewing persistence; all 14 monorepo browser checks pass.
+- Added persisted visitor favorites using hashed browser keys, API validation, isolation tests, and desktop/mobile reload checks.

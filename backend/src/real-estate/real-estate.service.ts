@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma.service';
 import { ListPropertiesDto } from './list-properties.dto';
 import { PropertyInquiryDto, ViewingRequestDto } from './property-lead.dto';
+import { createHash } from 'node:crypto';
 
 @Injectable()
 export class RealEstateService {
@@ -57,5 +58,24 @@ export class RealEstateService {
     }
     const viewing = await this.db.viewingAppointment.create({ data: { propertyId: property.id, name: input.name.trim(), email: input.email.trim().toLowerCase(), phone: input.phone?.trim() || null, requestedAt } });
     return { id: viewing.id, status: viewing.status, requestedAt: viewing.requestedAt };
+  }
+
+  private visitorHash(key: string) { return createHash('sha256').update(key.toLowerCase()).digest('hex'); }
+
+  async favorites(key: string) {
+    const rows = await this.db.propertyFavorite.findMany({ where: { visitorKeyHash: this.visitorHash(key), property: { status: 'ACTIVE' } }, select: { property: { select: { slug: true } } } });
+    return { slugs: rows.map((row) => row.property.slug) };
+  }
+
+  async addFavorite(slug: string, key: string) {
+    const property = await this.activeProperty(slug);
+    await this.db.propertyFavorite.upsert({ where: { propertyId_visitorKeyHash: { propertyId: property.id, visitorKeyHash: this.visitorHash(key) } }, create: { propertyId: property.id, visitorKeyHash: this.visitorHash(key) }, update: {} });
+    return { favorite: true };
+  }
+
+  async removeFavorite(slug: string, key: string) {
+    const property = await this.activeProperty(slug);
+    await this.db.propertyFavorite.deleteMany({ where: { propertyId: property.id, visitorKeyHash: this.visitorHash(key) } });
+    return { favorite: false };
   }
 }

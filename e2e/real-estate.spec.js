@@ -9,6 +9,7 @@ test.beforeAll(async () => {
   property = await db.property.create({ data: { slug: `browser-residence-${randomUUID()}`, title: 'Browser Test Residence', description: 'A thoughtfully detailed apartment for a real browser journey.', price: '425000.00', propertyType: 'APARTMENT', listingType: 'SALE', status: 'ACTIVE', location: 'Harbor District', city: 'Browser City', countryCode: 'US', bedrooms: 3, bathrooms: 2 } });
 });
 test.afterAll(async () => {
+  await db.propertyFavorite.deleteMany({ where: { propertyId: property.id } });
   await db.propertyInquiry.deleteMany({ where: { propertyId: property.id } });
   await db.viewingAppointment.deleteMany({ where: { propertyId: property.id } });
   await db.property.delete({ where: { id: property.id } });
@@ -19,6 +20,11 @@ test('search and property lead forms persist from the browser', async ({ page })
   await page.goto('http://127.0.0.1:3101');
   await expect(page.getByRole('heading', { name: /Find where/ })).toBeVisible();
   await expect(page.getByText('Browser Test Residence')).toBeVisible();
+  const save = page.locator('.property-card').filter({ hasText: 'Browser Test Residence' }).locator('.favorite-button');
+  await save.click();
+  await expect(save).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(page.locator('.property-card').filter({ hasText: 'Browser Test Residence' }).locator('.favorite-button')).toHaveAttribute('aria-pressed', 'true');
   await page.getByPlaceholder('City or neighborhood').fill('Browser City');
   await page.getByRole('button', { name: /Search/ }).click();
   await expect(page.getByText('Browser Test Residence')).toBeVisible();

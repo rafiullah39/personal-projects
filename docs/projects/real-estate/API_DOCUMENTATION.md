@@ -7,5 +7,7 @@ Base path: `/api/real-estate`. Current public endpoints:
 - `GET /agents`: active agent profiles.
 - `POST /properties/:slug/inquiries`: JSON `{ name, email, phone?, message }`; returns `{ id, status, createdAt }`. Records are persisted with `NEW` status.
 - `POST /properties/:slug/viewings`: JSON `{ name, email, phone?, requestedAt }`, where `requestedAt` is ISO 8601 and one hour to 90 days ahead. Returns `{ id, status, requestedAt }`, initially `REQUESTED` pending agent confirmation.
+- `GET /favorites?visitorKey=<64 hex characters>`: active listing slugs saved by this browser visitor.
+- `POST /properties/:slug/favorite` and `DELETE /properties/:slug/favorite`: JSON `{ visitorKey }`. Favorites are persisted using a SHA-256 hash of the browser key, and the browser keeps the raw key in local storage. Clearing browser storage loses access to those favorites. This visitor key is not an account identity or a cross-device sync mechanism.
 
-Creation returns 201, invalid data 400, unpublished/missing listings 404, and rate limit 429. Inquiry and viewing routes allow five requests per minute per caller in the current single-process API. Agent/admin property and lead management, image delivery, favorites, and durable production throttling are planned and not available yet.
+Creation returns 201, invalid data 400, unpublished/missing listings 404, and rate limit 429. Inquiry and viewing routes allow five requests per minute per caller in the current single-process API. Agent/admin property and lead management, image delivery, and durable production throttling are planned and not available yet.
