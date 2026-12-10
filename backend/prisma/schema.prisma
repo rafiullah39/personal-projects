@@ -88,6 +88,8 @@ model StaffUser {
   agencyAssignedLeads AgencyInquiry[] @relation("AgencyLeadAssignee")
   automotiveAssignedLeads AutomotiveInquiry[] @relation("AutomotiveLeadAssignee")
   architectureAssignedLeads ArchitectureInquiry[] @relation("ArchitectureLeadAssignee")
+  healthcareDoctor HealthcareDoctor?
+  healthcareReceptionist HealthcareReceptionist?
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 }
@@ -1235,5 +1237,130 @@ model PortfolioInquiry {
   status       String   @default("NEW")
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  @@index([status, createdAt])
+}
+
+enum HealthcareAppointmentStatus {
+  REQUESTED
+  CONFIRMED
+  REJECTED
+  CANCELLED
+  COMPLETED
+}
+
+model HealthcareDepartment {
+  id String @id @default(cuid())
+  name String @unique
+  slug String @unique
+  summary String
+  published Boolean @default(false)
+  sortOrder Int @default(0)
+  services HealthcareService[]
+  doctors HealthcareDoctor[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([published, sortOrder])
+}
+
+model HealthcareService {
+  id String @id @default(cuid())
+  departmentId String
+  department HealthcareDepartment @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  name String
+  slug String @unique
+  summary String
+  published Boolean @default(false)
+  sortOrder Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([departmentId, published, sortOrder])
+}
+
+model HealthcareDoctor {
+  id String @id @default(cuid())
+  staffUserId String? @unique
+  staffUser StaffUser? @relation(fields: [staffUserId], references: [id], onDelete: SetNull)
+  departmentId String
+  department HealthcareDepartment @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  name String
+  slug String @unique
+  credentials String
+  biography String
+  portraitUrl String?
+  published Boolean @default(false)
+  appointments HealthcareAppointment[]
+  slots HealthcareAvailabilitySlot[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([departmentId, published])
+}
+
+model HealthcarePatient {
+  id String @id @default(cuid())
+  email String @unique
+  passwordHash String
+  name String
+  phone String?
+  active Boolean @default(true)
+  sessions HealthcarePatientSession[]
+  appointments HealthcareAppointment[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model HealthcarePatientSession {
+  id String @id @default(cuid())
+  tokenHash String @unique
+  patientId String
+  patient HealthcarePatient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  @@index([patientId, expiresAt])
+}
+
+model HealthcareReceptionist {
+  staffUserId String @id
+  staffUser StaffUser @relation(fields: [staffUserId], references: [id], onDelete: Cascade)
+  displayName String
+  createdAt DateTime @default(now())
+}
+
+model HealthcareAvailabilitySlot {
+  id String @id @default(cuid())
+  doctorId String
+  doctor HealthcareDoctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  startsAt DateTime
+  endsAt DateTime
+  timezone String
+  active Boolean @default(true)
+  appointments HealthcareAppointment[]
+  createdAt DateTime @default(now())
+  @@unique([doctorId, startsAt, endsAt])
+  @@index([doctorId, active, startsAt])
+}
+
+model HealthcareAppointment {
+  id String @id @default(cuid())
+  patientId String
+  patient HealthcarePatient @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  doctorId String
+  doctor HealthcareDoctor @relation(fields: [doctorId], references: [id], onDelete: Restrict)
+  slotId String
+  slot HealthcareAvailabilitySlot @relation(fields: [slotId], references: [id], onDelete: Restrict)
+  status HealthcareAppointmentStatus @default(REQUESTED)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([patientId, createdAt])
+  @@index([doctorId, status, createdAt])
+  @@index([slotId, status])
+}
+
+model HealthcareInquiry {
+  id String @id @default(cuid())
+  name String
+  email String
+  message String
+  status String @default("NEW")
+  createdAt DateTime @default(now())
   @@index([status, createdAt])
 }

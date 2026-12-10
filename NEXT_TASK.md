@@ -1,6 +1,5 @@
 # Next task
 
-1. Finish the Personal Projects collection portfolio: resolve the recorded contrast failures, run desktop/mobile browser journeys and full workspace verification.
-2. Reconcile the still-planned Health Beyond Limits product with its master brief, then implement its core workflows and ten-document package.
-3. Complete collection-wide documentation and requested DOCX deliverables. Saffron, Beyond Properties, Urban Experience, Future Campus, Escape the Ordinary, Creative Universe, AutoVerse and Form & Space have complete Markdown product-document sets.
-4. Finish cross-product integration and deployment preparation after all products have been implemented and reviewed. Keep real service credentials, durable storage and customer data out of demo configuration.
+1. Review the nine DOCX handbooks visually against their Markdown sources and refine formatting where needed; structural validation is complete.
+2. Continue cross-product security, accessibility, integration and deployment reviews, then address findings. Preserve explicit blockers for real business content, policies, credentials, durable storage, and external providers; do not claim production readiness until configured and reviewed.
+3. When the review and launch configuration permit, package the work for the user's `E:\fifth semester\P projects` folder; the user asked to defer that local handoff until project work is complete.

@@ -17,6 +17,7 @@
     "dev:automotive": "npm run dev -w @personal-projects/automotive",
     "dev:architecture": "npm run dev -w @personal-projects/architecture",
     "dev:portfolio": "npm run dev -w @personal-projects/portfolio",
+    "dev:healthcare": "npm run dev -w @personal-projects/healthcare",
     "dev:api": "npm run start:dev -w @personal-projects/api",
     "build": "npm run build --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
