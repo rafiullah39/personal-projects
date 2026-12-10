@@ -1,0 +1,13 @@
+{
+  "name": "personal-projects",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": ["apps/*", "backend", "packages/*"],
+  "scripts": {
+    "dev:restaurant": "npm run dev -w @personal-projects/restaurant",
+    "dev:api": "npm run start:dev -w @personal-projects/api",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "engines": {"node": ">=20"}
+}

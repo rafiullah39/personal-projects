@@ -1,0 +1,7 @@
+{
+  "name": "@personal-projects/restaurant",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {"dev": "vite --host 0.0.0.0 --port 3000", "build": "vite build"},
+  "devDependencies": {"vite": "^7.0.0"}
+}

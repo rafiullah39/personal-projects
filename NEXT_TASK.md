@@ -1,6 +1,7 @@
 # Next task
 
-1. Obtain GitHub repository creation permission or have the account owner create the private `personal-projects` repository with default branch `main`.
-2. Push the initial commit and verify its remote hash.
-3. Complete shared development infrastructure, then NestJS/Prisma backend foundation.
-4. Build Saffron Experience milestone by milestone, validating persistence and workflows before moving to Beyond Properties.
+1. Start PostgreSQL and verify a clean database migration. The package builds and Prisma client generation already pass.
+2. Start PostgreSQL, generate a Prisma migration, and implement restaurant menu and reservation services with validation, persistence, and meaningful tests.
+3. Complete the Saffron frontend pages and connect them to the real APIs. Add secure admin workflows and verify desktop/mobile journeys.
+4. Obtain repository creation access or have the owner create the private `personal-projects` repository; push and verify `main`.
+5. Continue projects in the specified development order only after completing Saffron's acceptance gates.

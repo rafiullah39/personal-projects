@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+model MenuCategory {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  sortOrder Int      @default(0)
+  dishes    Dish[]
+}
+
+model Dish {
+  id          String       @id @default(cuid())
+  name        String
+  slug        String       @unique
+  description String
+  priceCents  Int
+  imageUrl    String?
+  available   Boolean      @default(true)
+  categoryId  String
+  category    MenuCategory @relation(fields: [categoryId], references: [id])
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  @@index([categoryId, available])
+}
+
+model Reservation {
+  id           String            @id @default(cuid())
+  guestName    String
+  guestEmail   String
+  guestPhone   String?
+  partySize    Int
+  startsAt     DateTime
+  status       ReservationStatus @default(PENDING)
+  notes        String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  @@index([startsAt, status])
+  @@index([guestEmail])
+}
+
+model OpeningHours {
+  id        String  @id @default(cuid())
+  dayOfWeek Int     @unique
+  opensAt   String?
+  closesAt  String?
+  closed    Boolean @default(false)
+}

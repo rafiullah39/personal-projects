@@ -37,3 +37,5 @@ Thumbs.db
 *.sqlite
 *.sqlite-journal
 postgres-data/
+
+.npm-cache/
