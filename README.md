@@ -13,7 +13,7 @@ A collection of nine independent full-stack digital products and one portfolio, 
 | `education-website` | Future Campus — education | Core workflow built; institutional setup open |
 | `hotel-website` | Escape the Ordinary — hospitality | Core foundation complete; launch configuration remains |
 | `digital-agency-website` | Creative Universe — agency | Core workflows built; launch prep open |
-| `automotive-showroom` | AutoVerse — automotive | Planned |
+| `automotive-showroom` | AutoVerse — automotive | Core workflows built; dealer setup open |
 | `architecture-studio` | Form & Space — architecture | Planned |
 | `portfolio` | Personal Projects — collection portfolio | Planned |
 

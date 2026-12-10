@@ -21,6 +21,8 @@ import { HospitalityController, HospitalityAdminController } from './hospitality
 import { HospitalityService } from './hospitality/hospitality.service';
 import { DigitalAgencyController, DigitalAgencyAdminController, DigitalAgencyLeadController } from './digital-agency/digital-agency.controller';
 import { DigitalAgencyService } from './digital-agency/digital-agency.service';
+import { AutomotiveAdminController, AutomotiveController } from './automotive/automotive.controller';
+import { AutomotiveService } from './automotive/automotive.service';
 
 @Controller('health')
 export class HealthController {
@@ -28,5 +30,5 @@ export class HealthController {
   check() { return { status: 'ok' }; }
 }
 
-@Module({ imports: [ThrottlerModule.forRoot([{ ttl: 60000, limit: 60 }])], controllers: [HealthController, RestaurantController, RestaurantAdminController, AuthController, StaffAdminController, RealEstateController, RealEstateAdminController, StoreController, StoreAdminController, EducationController, EducationAdminController, EducationStudentController, EducationTeacherController, EducationGuardianController, HospitalityController, HospitalityAdminController, DigitalAgencyController, DigitalAgencyAdminController, DigitalAgencyLeadController], providers: [PrismaService, RestaurantService, StaffGuard, AuthService, GalleryService, RealEstateService, StoreService, EducationService, HospitalityService, DigitalAgencyService, { provide: APP_GUARD, useClass: ThrottlerGuard }] })
+@Module({ imports: [ThrottlerModule.forRoot([{ ttl: 60000, limit: 60 }])], controllers: [HealthController, RestaurantController, RestaurantAdminController, AuthController, StaffAdminController, RealEstateController, RealEstateAdminController, StoreController, StoreAdminController, EducationController, EducationAdminController, EducationStudentController, EducationTeacherController, EducationGuardianController, HospitalityController, HospitalityAdminController, DigitalAgencyController, DigitalAgencyAdminController, DigitalAgencyLeadController, AutomotiveController, AutomotiveAdminController], providers: [PrismaService, RestaurantService, StaffGuard, AuthService, GalleryService, RealEstateService, StoreService, EducationService, HospitalityService, DigitalAgencyService, AutomotiveService, { provide: APP_GUARD, useClass: ThrottlerGuard }] })
 export class AppModule {}

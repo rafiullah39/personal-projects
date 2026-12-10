@@ -86,6 +86,7 @@ model StaffUser {
   agentProfile AgentProfile?
   educationFaculty EducationFaculty?
   agencyAssignedLeads AgencyInquiry[] @relation("AgencyLeadAssignee")
+  automotiveAssignedLeads AutomotiveInquiry[] @relation("AutomotiveLeadAssignee")
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 }
@@ -1049,4 +1050,76 @@ model AgencyAuditLog {
   createdAt  DateTime @default(now())
   @@index([entityType, entityId, createdAt])
   @@index([actorId, createdAt])
+}
+
+model AutomotiveVehicle {
+  id             String              @id @default(cuid())
+  slug           String              @unique
+  make           String
+  model          String
+  trim           String?
+  modelYear      Int
+  category       String
+  price          Decimal             @db.Decimal(12, 2)
+  currency       String              @default("USD")
+  description    String
+  specifications Json
+  colors         String[]            @default([])
+  stockCount     Int                 @default(0)
+  status         String              @default("AVAILABLE")
+  published      Boolean             @default(false)
+  archivedAt     DateTime?
+  seoTitle       String?
+  seoDescription String?
+  images         AutomotiveVehicleImage[]
+  inquiries      AutomotiveInquiry[]
+  testDrives     AutomotiveTestDrive[]
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  @@index([published, archivedAt, category, price])
+  @@index([make, model, modelYear])
+}
+
+model AutomotiveVehicleImage {
+  id        String            @id @default(cuid())
+  vehicleId String
+  vehicle   AutomotiveVehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String
+  sortOrder Int               @default(0)
+  visible   Boolean           @default(true)
+  createdAt DateTime          @default(now())
+  @@index([vehicleId, visible, sortOrder])
+}
+
+model AutomotiveInquiry {
+  id              String            @id @default(cuid())
+  vehicleId       String?
+  vehicle         AutomotiveVehicle? @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  name            String
+  email           String
+  phone           String?
+  message         String
+  status          String            @default("NEW")
+  assignedStaffId String?
+  assignedStaff   StaffUser?        @relation("AutomotiveLeadAssignee", fields: [assignedStaffId], references: [id], onDelete: SetNull)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  @@index([status, createdAt])
+  @@index([assignedStaffId, status])
+}
+
+model AutomotiveTestDrive {
+  id              String            @id @default(cuid())
+  vehicleId       String?
+  vehicle         AutomotiveVehicle? @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  name            String
+  email           String
+  phone           String
+  preferredAt     DateTime
+  message         String?
+  status          String            @default("REQUESTED")
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  @@index([status, preferredAt])
 }
