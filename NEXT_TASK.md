@@ -1,7 +1,6 @@
 # Next task
 
-1. Start PostgreSQL and verify a clean database migration. The package builds and Prisma client generation already pass.
-2. Start PostgreSQL, generate a Prisma migration, and implement restaurant menu and reservation services with validation, persistence, and meaningful tests.
-3. Complete the Saffron frontend pages and connect them to the real APIs. Add secure admin workflows and verify desktop/mobile journeys.
-4. Obtain repository creation access or have the owner create the private `personal-projects` repository; push and verify `main`.
-5. Continue projects in the specified development order only after completing Saffron's acceptance gates.
+1. Finish Saffron's menu and reservation workflows: opening-hours and availability validation, secure reservation management, admin authentication, menu CRUD, inquiry and gallery management.
+2. Add remaining restaurant pages and detailed responsive interaction design, then Playwright desktop/mobile end-to-end tests.
+3. Add shared authentication, file storage, logging, and deployment configuration.
+4. Continue to Beyond Properties only after Saffron's documented acceptance gates pass.

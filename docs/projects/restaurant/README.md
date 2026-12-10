@@ -4,7 +4,7 @@ Saffron is a premium restaurant site for guests seeking menu details, opening ho
 
 ## Current scope
 
-The frontend has a responsive visual foundation and transparent unavailable states for menu and reservations. No booking is accepted until the live API and database workflow are implemented. The API currently exposes only a health endpoint. Prisma defines initial menu, reservation, and opening-hours entities; migrations and authorization remain to be implemented.
+The frontend has a responsive visual foundation, a database-backed menu view, and a reservation form connected to the API. Prisma migrations are applied locally. Reservation creation validates input and slot capacity; staff authorization, opening-hours enforcement, and the full management workflow remain pending.
 
 ## Required journeys
 

@@ -1,3 +1,4 @@
 # Blockers
 
-- 2026-12-10: `gh repo create personal-projects --private` failed with `GraphQL: Resource not accessible by integration (createRepository)`. The current GitHub integration cannot create repositories. Browser access reaches a GitHub sign-in page. Repository creation and remote push require account-side authorization or manual repository creation.
+- No current remote blocker. The user created the repository and authorized leaving it public. The connected GitHub integration cannot change visibility (HTTP 403), so it remains public by user choice.
+- Restaurant production details are not yet provided: verified address, contact information, business hours, real menu content, and licensed photography. The app must not invent these for a launch.

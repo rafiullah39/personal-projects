@@ -5,6 +5,50 @@ app.innerHTML = `
   <header class="site-header"><a class="brand" href="#home">SAFFRON <span>EXPERIENCE</span></a><nav aria-label="Main navigation"><a href="#story">Our story</a><a href="#menu">Menu</a><a href="#visit">Visit</a></nav><a class="header-cta" href="#reserve">Reserve a table <span aria-hidden="true">↗</span></a></header>
   <main id="home"><section class="hero"><div class="hero-copy"><p class="eyebrow">AN INVITATION TO SLOW DOWN · EST. 2024</p><h1>Every meal<br>has a <em>story.</em></h1><p class="hero-intro">Seasonal ingredients. Honest craft. An evening that stays with you long after the last course.</p><div class="hero-actions"><a class="button" href="#reserve">Book your table <span aria-hidden="true">↗</span></a><a class="text-link" href="#menu">Explore the menu <span aria-hidden="true">↓</span></a></div></div><div class="hero-art" role="img" aria-label="Abstract illustration of a plated saffron-colored meal"><div class="plate"><div class="food"><span></span><span></span><span></span></div></div><p class="art-caption">GOOD FOOD. GOOD COMPANY.</p></div><div class="hero-bottom"><span>01 / 03 — THE EXPERIENCE</span><span>SCROLL TO DISCOVER ↓</span></div></section>
   <section id="story" class="story"><p class="eyebrow">THE SAFFRON WAY</p><h2>Made with intention.<br><em>Shared with joy.</em></h2><p>We believe the best moments happen around a table. Our kitchen follows the seasons, honors the ingredients, and makes room for everyone.</p></section>
-  <section id="menu" class="menu"><div class="section-heading"><div><p class="eyebrow">FROM OUR KITCHEN</p><h2>A taste of <em>what's in season.</em></h2></div><span>Fresh ingredients. Thoughtful plates.</span></div><div id="menu-state" class="menu-state">Menu service is being prepared. Please check back soon.</div></section>
-  <section id="reserve" class="reserve"><p class="eyebrow">YOUR SEAT AWAITS</p><h2>Make an evening <em>of it.</em></h2><p>Reservations will open once our live booking service is connected.</p><button type="button" disabled>Reservations opening soon</button></section>
+  <section id="menu" class="menu"><div class="section-heading"><div><p class="eyebrow">FROM OUR KITCHEN</p><h2>A taste of <em>what's in season.</em></h2></div><span>Fresh ingredients. Thoughtful plates.</span></div><div class="menu-tools"><label>Search the menu <input id="menu-search" type="search" placeholder="Search dishes"></label></div><div id="menu-state" class="menu-state" aria-live="polite">Loading the menu…</div></section>
+  <section id="reserve" class="reserve"><p class="eyebrow">YOUR SEAT AWAITS</p><h2>Make an evening <em>of it.</em></h2><p>Choose a time and we’ll save your request immediately.</p><form id="reservation-form" class="reservation-form"><label>Your name<input name="guestName" required minlength="2" maxlength="100" autocomplete="name"></label><label>Email<input name="guestEmail" type="email" required autocomplete="email"></label><label>Party size<input name="partySize" type="number" min="1" max="12" value="2" required></label><label>Date and time<input name="startsAt" type="datetime-local" step="1800" required></label><button type="submit">Request a table ↗</button></form><p id="reservation-state" role="status" aria-live="polite"></p></section>
   <footer id="visit"><div class="footer-brand">SAFFRON <span>EXPERIENCE</span></div><p>Come hungry. Leave with a story.</p><small>© ${new Date().getFullYear()} Saffron Experience</small></footer></main>`;
+
+
+const api = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
+const menuState = document.querySelector('#menu-state');
+const search = document.querySelector('#menu-search');
+let dishes = [];
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+function renderMenu() {
+  const term = search.value.trim().toLowerCase();
+  const shown = dishes.filter((dish) => dish.name.toLowerCase().includes(term));
+  menuState.innerHTML = shown.length
+    ? `<div class="dish-grid">${shown.map((dish) => `<article class="dish"><p class="eyebrow">${escapeHtml(dish.category.name)}</p><h3>${escapeHtml(dish.name)}</h3><p>${escapeHtml(dish.description)}</p><strong>${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(dish.priceCents / 100)}</strong></article>`).join('')}</div>`
+    : '<p>No dishes match your search. Please try another name.</p>';
+}
+fetch(`${api}/api/restaurant/menu`).then(async (response) => {
+  if (!response.ok) throw new Error('Menu unavailable');
+  dishes = await response.json();
+  if (dishes.length) renderMenu();
+  else menuState.textContent = 'The seasonal menu is being prepared. Please check back soon.';
+}).catch(() => { menuState.textContent = 'The menu could not be loaded. Please try again later.'; });
+search.addEventListener('input', () => { if (dishes.length) renderMenu(); });
+
+const form = document.querySelector('#reservation-form');
+const reservationState = document.querySelector('#reservation-state');
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!form.reportValidity()) return;
+  const button = form.querySelector('button');
+  button.disabled = true;
+  reservationState.textContent = 'Saving your reservation…';
+  const values = Object.fromEntries(new FormData(form));
+  try {
+    const response = await fetch(`${api}/api/restaurant/reservations`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ guestName: values.guestName, guestEmail: values.guestEmail, partySize: Number(values.partySize), startsAt: new Date(values.startsAt).toISOString() }),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(Array.isArray(result.message) ? result.message.join(' ') : result.message ?? 'Reservation failed.');
+    reservationState.textContent = `Reservation saved. Your reference is ${result.id}. Status: pending.`;
+    form.reset();
+  } catch (error) {
+    reservationState.textContent = error.message || 'Could not save the reservation. Please try again.';
+  } finally { button.disabled = false; }
+});
