@@ -19,3 +19,4 @@
 - Added dish detail API and dialog, real gallery upload/storage and visibility controls, and public gallery rendering.
 - Added desktop/mobile end-to-end coverage for persisted inquiry, booking, lookup, and cancellation.
 - Added basic request throttling and staff category/dish lists with usable selection and visibility controls.
+- Added the ten-document Saffron product and engineering documentation package.

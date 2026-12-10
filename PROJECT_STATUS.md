@@ -9,3 +9,5 @@ Updated 2026-12-10.
 - Verification: production build, 4 Jest/Supertest checks against PostgreSQL, and 4 Playwright desktop/mobile checks pass, including persisted guest booking and cancellation.
 - Saffron remains incomplete: real business details, licensed photography, production image storage, staff account administration, reservation emails, shared in-memory rate limits (production distributed limits pending), more complete browser journeys, accessibility, and deployment hardening are pending. Do not mark milestones B–F complete.
 - Other nine apps: directory placeholders only.
+
+- Saffron documentation: overview, PRD, SRS, UI/UX, system architecture, database design, API, testing, deployment, and user guide now exist. Collection-wide and other product documentation remain pending.
