@@ -5,7 +5,7 @@ PostgreSQL schema is defined in `backend/prisma/schema.prisma` and changed throu
 | Entity | Key fields and constraints | Relationship / index |
 | --- | --- | --- |
 | MenuCategory | `id`, unique `name`, `sortOrder` | One-to-many Dish |
-| Dish | `id`, unique `slug`, `name`, `description`, positive `priceCents`, `available`, `categoryId`, optional `imageUrl` | Category FK; category/availability index |
+| Dish | `id`, unique `slug`, `name`, `description`, positive `priceCents`, `available`, nullable `archivedAt`, `categoryId`, optional `imageUrl` | Category FK; category/availability index |
 | OpeningHours | `id`, unique `dayOfWeek` (0–6), `opensAt`, `closesAt`, `closed` | One row per weekday |
 | Reservation | `id`, contact details, `partySize`, `startsAt`, `status`, notes, unique nullable `managementTokenHash` | Start/status and guest-email indexes |
 | ContactInquiry | `id`, contact details, message, `resolved`, `createdAt` | Created-at index |

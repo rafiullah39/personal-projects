@@ -16,7 +16,7 @@ Guest endpoints are public; ADMIN and MANAGER use authenticated database session
 | SFR-06 | Retrieve/cancel a booking using a private token | Implemented |
 | SFR-07 | Store guest inquiries for staff review | Implemented |
 | SFR-08 | Authenticate staff and enforce roles | Implemented, including admin account creation/deactivation; recovery pending |
-| SFR-09 | Manage menu, hours, reservations, inquiries | Core functions implemented; editing and audit coverage incomplete |
+| SFR-09 | Manage menu, hours, reservations, inquiries | Core functions implemented, including dish edit/archive; audit coverage incomplete |
 | SFR-10 | Notify guests of booking changes | Pending |
 | SFR-11 | Store business contact/location details and publish only after staff verification | Implemented; real data entry pending |
 

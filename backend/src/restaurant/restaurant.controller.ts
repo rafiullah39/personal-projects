@@ -18,7 +18,7 @@ export class RestaurantController {
 
   @Get('menu/:slug')
   async dish(@Param('slug') slug: string) {
-    const row = await this.db.dish.findFirst({ where: { slug, available: true }, include: { category: true } });
+    const row = await this.db.dish.findFirst({ where: { slug, available: true, archivedAt: null }, include: { category: true } });
     if (!row) throw new NotFoundException('Dish not found.');
     return row;
   }

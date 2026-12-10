@@ -32,6 +32,7 @@ Staff log in with `POST /api/staff/auth/login` using `email` and `password`. The
 | POST | `/admin/categories` | Create category (ADMIN only) |
 | POST | `/admin/dishes` | Create dish |
 | PATCH | `/admin/dishes/:id` | Change name, description, price, or availability |
+| DELETE | `/admin/dishes/:id` | Archive a dish; preserve its database record |
 | POST | `/admin/hours` | Upsert one weekday's hours (ADMIN only) |
 | GET | `/admin/profile` | Get draft or published business details |
 | PUT | `/admin/profile` | Upsert business details and publication status (ADMIN only) |

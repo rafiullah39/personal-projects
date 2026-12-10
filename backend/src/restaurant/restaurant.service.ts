@@ -11,7 +11,7 @@ export class RestaurantService {
   menu(query?: string, category?: string) {
     return this.db.dish.findMany({
       where: {
-        available: true,
+        available: true, archivedAt: null,
         ...(query ? { name: { contains: query, mode: 'insensitive' as const } } : {}),
         ...(category ? { category: { name: { equals: category, mode: 'insensitive' as const } } } : {}),
       },

@@ -36,7 +36,7 @@ async function refresh() {
   const categorySelect = document.querySelector('#dish-category'); categorySelect.replaceChildren();
   for (const category of categories) { const option = document.createElement('option'); option.value = category.id; option.textContent = category.name; categorySelect.append(option); }
   document.querySelector('#reservations').innerHTML = reservations.length ? reservations.map((item) => `<article class="admin-row"><strong>${safe(item.guestName)}</strong><span>${safe(item.guestEmail)} · ${item.partySize} guests · ${new Date(item.startsAt).toLocaleString()}</span><label>Status<select data-reservation="${safe(item.id)}">${['PENDING','CONFIRMED','CANCELLED','COMPLETED'].map((status) => `<option value="${status}" ${status === item.status ? 'selected' : ''}>${status}</option>`).join('')}</select></label></article>`).join('') : '<p>No reservations yet.</p>';
-  document.querySelector('#dish-items').innerHTML = dishes.length ? dishes.map((item) => `<article class="admin-row"><strong>${safe(item.name)}</strong><span>${safe(item.category.name)} · ${(item.priceCents / 100).toFixed(2)} · ${item.available ? 'Available' : 'Hidden'}</span><button type="button" data-dish-id="${safe(item.id)}" data-available="${!item.available}">${item.available ? 'Hide' : 'Show'}</button></article>`).join('') : '<p>No dishes yet.</p>';
+  document.querySelector('#dish-items').innerHTML = dishes.length ? dishes.map((item) => `<article class="admin-row"><strong>${safe(item.name)}</strong><span>${safe(item.category.name)} · ${item.available ? 'Available' : 'Hidden'}</span><form data-edit-dish="${safe(item.id)}"><label>Name<input name="name" value="${safe(item.name)}" required minlength="2"></label><label>Description<textarea name="description" required minlength="5">${safe(item.description)}</textarea></label><label>Price in cents<input name="priceCents" type="number" min="1" value="${item.priceCents}" required></label><button>Save changes</button></form><button type="button" data-dish-id="${safe(item.id)}" data-available="${!item.available}">${item.available ? 'Hide' : 'Show'}</button><button type="button" data-archive-dish="${safe(item.id)}">Archive</button></article>`).join('') : '<p>No dishes yet.</p>';
   document.querySelector('#gallery-items').innerHTML = images.length ? images.map((item) => `<article class="admin-row"><strong>${safe(item.alt)}</strong><span>${item.visible ? 'Visible' : 'Hidden'}</span><button type="button" data-image="${safe(item.id)}" data-visible="${!item.visible}">${item.visible ? 'Hide' : 'Show'}</button></article>`).join('') : '<p>No images yet.</p>';
   document.querySelector('#inquiries').innerHTML = inquiries.length ? inquiries.map((item) => `<article class="admin-row"><strong>${safe(item.name)}</strong><span>${safe(item.email)}</span><p>${safe(item.message)}</p>${item.resolved ? '<small>Resolved</small>' : `<button type="button" data-inquiry="${safe(item.id)}">Mark resolved</button>`}</article>`).join('') : '<p>No inquiries yet.</p>';
 }
@@ -114,5 +114,18 @@ document.querySelector('#profile-form').addEventListener('submit', async (event)
   event.preventDefault(); const form = event.currentTarget; const values = Object.fromEntries(new FormData(form));
   const body = { ...values, region: values.region || null, postalCode: values.postalCode || null, published: values.published === 'on' };
   try { await call('profile', { method: 'PUT', body: JSON.stringify(body) }); message.textContent = body.published ? 'Verified contact details published.' : 'Contact details saved as a draft.'; }
+  catch (error) { message.textContent = error.message; }
+});
+
+dashboard.addEventListener('submit', async (event) => {
+  if (!event.target.matches('[data-edit-dish]')) return;
+  event.preventDefault(); const form = event.target; const values = Object.fromEntries(new FormData(form));
+  try { await call(`dishes/${encodeURIComponent(form.dataset.editDish)}`, { method: 'PATCH', body: JSON.stringify({ name: values.name, description: values.description, priceCents: Number(values.priceCents) }) }); message.textContent = 'Dish changes saved.'; await refresh(); }
+  catch (error) { message.textContent = error.message; }
+});
+dashboard.addEventListener('click', async (event) => {
+  if (!event.target.matches('[data-archive-dish]')) return;
+  if (!window.confirm('Archive this dish? It will disappear from the guest menu.')) return;
+  try { await call(`dishes/${encodeURIComponent(event.target.dataset.archiveDish)}`, { method: 'DELETE' }); message.textContent = 'Dish archived.'; await refresh(); }
   catch (error) { message.textContent = error.message; }
 });

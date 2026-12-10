@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Get, Param, Patch, Post, Put, SetMetadata, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post, Put, SetMetadata, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
 import { STAFF_ROLES } from './staff.guard';
 import { GalleryService } from './gallery.service';
@@ -14,7 +14,7 @@ export class RestaurantAdminController {
   @Get('categories')
   categories() { return this.db.menuCategory.findMany({ orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }] }); }
   @Get('dishes')
-  dishes() { return this.db.dish.findMany({ include: { category: true }, orderBy: { name: 'asc' }, take: 200 }); }
+  dishes() { return this.db.dish.findMany({ where: { archivedAt: null }, include: { category: true }, orderBy: { name: 'asc' }, take: 200 }); }
 
   @Post('categories')
   @SetMetadata(STAFF_ROLES, ['ADMIN'])
@@ -26,6 +26,10 @@ export class RestaurantAdminController {
     const category = await this.db.menuCategory.findUnique({ where: { id: input.categoryId } });
     if (!category) throw new BadRequestException('Unknown category.');
     return this.db.dish.create({ data: input });
+  }
+  @Delete('dishes/:id')
+  archiveDish(@Param('id') id: string) {
+    return this.db.dish.update({ where: { id }, data: { archivedAt: new Date(), available: false } });
   }
   @Patch('dishes/:id')
   updateDish(@Param('id') id: string, @Body() input: UpdateDishDto) {

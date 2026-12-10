@@ -105,6 +105,11 @@ describe('restaurant API with PostgreSQL', () => {
     await request(server).patch(`/api/restaurant/admin/dishes/${testDishId}`).set(staff).send({ available: false }).expect(200);
     const hidden = await request(server).get('/api/restaurant/menu?q=Test dish').expect(200);
     expect(hidden.body.some((item) => item.id === testDishId)).toBe(false);
+    await request(server).delete(`/api/restaurant/admin/dishes/${testDishId}`).set(staff).expect(200);
+    const archived = await db.dish.findUnique({ where: { id: testDishId } });
+    expect(archived.archivedAt).not.toBeNull();
+    const visibleDishes = await request(server).get('/api/restaurant/admin/dishes').set(staff).expect(200);
+    expect(visibleDishes.body.some((item) => item.id === testDishId)).toBe(false);
     const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jKX8AAAAASUVORK5CYII=', 'base64');
     const image = await request(server).post('/api/restaurant/admin/gallery').set(staff).field('alt', 'Integration image').attach('image', png, 'test.png').expect(201);
     testImage = image.body;
@@ -119,7 +124,7 @@ describe('restaurant API with PostgreSQL', () => {
     expect(stored.message).toContain('private dining');
     await request(server).get('/api/restaurant/admin/inquiries').set(staff).expect(200);
     const dishes = await request(server).get('/api/restaurant/admin/dishes').set(staff).expect(200);
-    expect(dishes.body.some((item) => item.id === testDishId)).toBe(true);
+    expect(dishes.body.some((item) => item.id === testDishId)).toBe(false);
     await request(server).post('/api/staff/auth/logout').set(staff).expect(201);
     await request(server).get('/api/restaurant/admin/inquiries').set(staff).expect(401);
   });

@@ -29,6 +29,7 @@ model Dish {
   priceCents  Int
   imageUrl    String?
   available   Boolean      @default(true)
+  archivedAt  DateTime?
   categoryId  String
   category    MenuCategory @relation(fields: [categoryId], references: [id])
   createdAt   DateTime     @default(now())
