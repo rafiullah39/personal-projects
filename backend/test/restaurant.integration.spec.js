@@ -165,5 +165,13 @@ describe('restaurant API with PostgreSQL', () => {
     expect(attempts.some((attempt) => attempt.status === 409)).toBe(true);
     const total = await db.reservation.aggregate({ where: { startsAt: new Date(concurrentInput.startsAt), status: { in: ['PENDING', 'CONFIRMED'] } }, _sum: { partySize: true } });
     expect(total._sum.partySize).toBeLessThanOrEqual(30);
+    const adminUser = await db.staffUser.findUnique({ where: { id: adminUserId } });
+    const freshLogin = await request(app.getHttpServer()).post('/api/staff/auth/login').send({ email: adminUser.email, password: 'test-admin-password-123' }).expect(201);
+    const currentToken = freshLogin.body.token;
+    const staffCreated = await request(app.getHttpServer()).post('/api/restaurant/admin/reservations').set('Authorization', `Bearer ${currentToken}`).send({ ...input, startsAt: new Date(date.getTime() + 2 * 60 * 60 * 1000).toISOString() }).expect(201);
+    created.push(staffCreated.body.id);
+    await request(app.getHttpServer()).patch(`/api/restaurant/admin/reservations/${staffCreated.body.id}`).set('Authorization', `Bearer ${currentToken}`).send({ status: 'CONFIRMED' }).expect(200);
+    const confirmed = await db.reservation.findUnique({ where: { id: staffCreated.body.id } });
+    expect(confirmed.status).toBe('CONFIRMED');
   });
 });

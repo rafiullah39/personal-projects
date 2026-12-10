@@ -92,3 +92,60 @@ test('guest and staff pages pass automated WCAG checks', async ({ page }) => {
     expect(results.violations, JSON.stringify(results.violations.map((violation) => ({ id: violation.id, nodes: violation.nodes.map((node) => node.target) })))).toEqual([]);
   }
 });
+
+test('verified business profile appears in local business metadata', async ({ page }) => {
+  const previous = await db.restaurantProfile.findUnique({ where: { id: 'saffron' } });
+  const data = { name: 'Saffron Test', addressLine1: '123 Test Street', city: 'Test City', countryCode: 'US', phone: '+12025550123', email: 'info@example.com', published: true };
+  await db.restaurantProfile.upsert({ where: { id: 'saffron' }, create: { id: 'saffron', ...data }, update: data });
+  try {
+    await page.goto('/');
+    await expect(page.getByText('123 Test Street')).toBeVisible();
+    const schema = await page.locator('#restaurant-schema').textContent();
+    const parsed = JSON.parse(schema);
+    expect(parsed['@type']).toBe('Restaurant');
+    expect(parsed.address.addressLocality).toBe('Test City');
+  } finally {
+    if (previous) await db.restaurantProfile.update({ where: { id: 'saffron' }, data: { name: previous.name, addressLine1: previous.addressLine1, city: previous.city, region: previous.region, postalCode: previous.postalCode, countryCode: previous.countryCode, phone: previous.phone, email: previous.email, published: previous.published } });
+    else await db.restaurantProfile.delete({ where: { id: 'saffron' } });
+  }
+});
+
+test('staff can create, edit, and archive a menu item', async ({ page }) => {
+  const categoryName = `Staff category ${randomUUID()}`;
+  const dishName = 'Staff Browser Dish';
+  const dishSlug = `staff-browser-${randomUUID()}`;
+  let categoryId;
+  let dishId;
+  try {
+    await page.goto('/admin.html');
+    await page.locator('#signin [name="email"]').fill(staffEmail);
+    await page.locator('#signin [name="password"]').fill(staffPassword);
+    await page.getByRole('button', { name: 'Open dashboard' }).click();
+    await expect(page.locator('#auth-message')).toContainText('Signed in as ADMIN');
+    await expect(page.getByRole('heading', { name: 'Menu categories' })).toBeVisible();
+    await page.locator('#category-form [name="name"]').fill(categoryName);
+    await page.locator('#category-form button').click();
+    await expect(page.locator('#admin-message')).toContainText('Saved successfully');
+    const category = await db.menuCategory.findUnique({ where: { name: categoryName } });
+    categoryId = category.id;
+    await page.locator('#dish-form [name="name"]').fill(dishName);
+    await page.locator('#dish-form [name="slug"]').fill(dishSlug);
+    await page.locator('#dish-form [name="description"]').fill('A real database entry created through the staff browser test.');
+    await page.locator('#dish-form [name="priceCents"]').fill('2100');
+    await page.locator('#dish-category').selectOption(categoryId);
+    await page.locator('#dish-form button').click();
+    await expect(page.locator('#dish-items')).toContainText(dishName);
+    dishId = (await db.dish.findUnique({ where: { slug: dishSlug } })).id;
+    await page.locator(`[data-edit-dish="${dishId}"] [name="priceCents"]`).fill('2300');
+    await page.locator(`[data-edit-dish="${dishId}"] button`).click();
+    await expect(page.locator('#admin-message')).toContainText('Dish changes saved');
+    expect((await db.dish.findUnique({ where: { id: dishId } })).priceCents).toBe(2300);
+    page.once('dialog', (dialog) => dialog.accept());
+    await page.locator(`[data-archive-dish="${dishId}"]`).click();
+    await expect(page.locator('#admin-message')).toContainText('Dish archived');
+    expect((await db.dish.findUnique({ where: { id: dishId } })).archivedAt).not.toBeNull();
+  } finally {
+    if (dishId) await db.dish.delete({ where: { id: dishId } });
+    if (categoryId) await db.menuCategory.delete({ where: { id: categoryId } });
+  }
+});

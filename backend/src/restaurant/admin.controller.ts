@@ -1,6 +1,8 @@
 import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post, Put, SetMetadata, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
 import { STAFF_ROLES } from './staff.guard';
+import { CreateReservationDto } from './dto';
+import { RestaurantService } from './restaurant.service';
 import { GalleryService } from './gallery.service';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { CreateCategoryDto, CreateDishDto, SetHoursDto, UpdateDishDto, UpdateReservationDto, RestaurantProfileDto } from './admin.dto';
@@ -9,7 +11,7 @@ import { StaffGuard } from './staff.guard';
 @Controller('restaurant/admin')
 @UseGuards(StaffGuard)
 export class RestaurantAdminController {
-  constructor(private readonly db: PrismaService, private readonly gallery: GalleryService) {}
+  constructor(private readonly db: PrismaService, private readonly gallery: GalleryService, private readonly restaurant: RestaurantService) {}
 
   @Get('categories')
   categories() { return this.db.menuCategory.findMany({ orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }] }); }
@@ -64,6 +66,9 @@ export class RestaurantAdminController {
     if (typeof visible !== 'boolean') throw new BadRequestException('visible must be a boolean.');
     return this.gallery.setVisible(id, visible);
   }
+
+  @Post('reservations')
+  createReservation(@Body() input: CreateReservationDto) { return this.restaurant.reserve(input); }
 
   @Get('reservations')
   reservations() { return this.db.reservation.findMany({ orderBy: { startsAt: 'asc' }, take: 100, select: { id: true, guestName: true, guestEmail: true, partySize: true, startsAt: true, status: true } }); }

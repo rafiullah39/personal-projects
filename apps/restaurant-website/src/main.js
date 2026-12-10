@@ -1,4 +1,6 @@
 import './style.css';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 const app = document.querySelector('#app');
 app.innerHTML = `
@@ -134,11 +136,19 @@ fetch(`${api}/api/restaurant/gallery`).then(async (response) => {
   }
 }).catch(() => { galleryState.textContent = 'Gallery could not be loaded.'; });
 
+let currentHours = [];
+let currentProfile = null;
+function updateRestaurantSchema() {
+  if (!currentProfile) return;
+  let script = document.querySelector('#restaurant-schema');
+  if (!script) { script = document.createElement('script'); script.id = 'restaurant-schema'; script.type = 'application/ld+json'; document.head.append(script); }
+  script.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Restaurant', name: currentProfile.name, url: window.location.origin, telephone: currentProfile.phone, email: currentProfile.email, address: { '@type': 'PostalAddress', streetAddress: currentProfile.addressLine1, addressLocality: currentProfile.city, addressRegion: currentProfile.region, postalCode: currentProfile.postalCode, addressCountry: currentProfile.countryCode }, openingHoursSpecification: currentHours.filter((day) => !day.closed).map((day) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: `https://schema.org/${weekdayNames[day.dayOfWeek]}`, opens: day.opensAt, closes: day.closesAt })) });
+}
 const hoursState = document.querySelector('#hours-state');
 const weekdayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 fetch(`${api}/api/restaurant/hours`).then(async (response) => {
   if (!response.ok) throw new Error('Hours unavailable');
-  const hours = await response.json(); hoursState.replaceChildren();
+  const hours = await response.json(); currentHours = hours; updateRestaurantSchema(); hoursState.replaceChildren();
   if (!hours.length) { hoursState.textContent = 'Opening hours will be announced soon.'; return; }
   for (const day of hours) {
     const row = document.createElement('p'); row.className = 'hours-row';
@@ -151,7 +161,7 @@ fetch(`${api}/api/restaurant/hours`).then(async (response) => {
 const profileState = document.querySelector('#profile-state');
 fetch(`${api}/api/restaurant/profile`).then(async (response) => {
   if (!response.ok) throw new Error('Profile unavailable');
-  const { profile } = await response.json(); profileState.replaceChildren();
+  const { profile } = await response.json(); currentProfile = profile; updateRestaurantSchema(); profileState.replaceChildren();
   if (!profile) { profileState.textContent = 'Address and contact details will be published once verified.'; return; }
   const address = document.createElement('p');
   address.textContent = [profile.addressLine1, profile.city, profile.region, profile.postalCode, profile.countryCode].filter(Boolean).join(', ');
@@ -159,3 +169,10 @@ fetch(`${api}/api/restaurant/profile`).then(async (response) => {
   const email = document.createElement('a'); email.href = `mailto:${profile.email}`; email.textContent = profile.email;
   profileState.append(address, phone, document.createElement('br'), email);
 }).catch(() => { profileState.textContent = 'Contact details could not be loaded.'; });
+
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  gsap.registerPlugin(ScrollTrigger);
+  for (const element of document.querySelectorAll('.story h2, .section-heading h2, .gallery-section h2, .reserve h2, .contact h2, .visit h2')) {
+    gsap.fromTo(element, { y: 20 }, { y: 0, duration: 0.65, ease: 'power2.out', scrollTrigger: { trigger: element, start: 'top 92%', once: true } });
+  }
+}

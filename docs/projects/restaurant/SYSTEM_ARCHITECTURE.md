@@ -13,4 +13,4 @@ The Vite guest and staff pages are separate entry points inside `apps/restaurant
 
 Staff passwords use salted scrypt hashes. Login creates a random bearer token; only its SHA-256 hash is persisted. Sessions expire after 12 hours and can be revoked on sign-out. Guest reservation management uses a separate random token and stored hash. The frontend does not persist staff tokens between reloads. Rate limits currently use per-process memory.
 
-Images are validated and saved under `uploads/restaurant` in the Cloud workspace; metadata and visibility are in PostgreSQL. Production requires durable object storage, CDN/media policy, HTTPS, distributed rate limits, structured logs, backups, and secure email notifications. External integrations are not configured yet.
+Images are validated and saved under the `RESTAURANT_UPLOAD_DIR` path (default `uploads/restaurant` in the Cloud workspace); metadata and visibility are in PostgreSQL. Production requires durable object storage, CDN/media policy, HTTPS, distributed rate limits, structured logs, backups, and secure email notifications. External integrations are not configured yet.

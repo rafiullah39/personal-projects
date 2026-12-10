@@ -1,6 +1,6 @@
 # Saffron Experience — UI/UX specification
 
-The visual direction is warm editorial dining: parchment background (`#f7f4ea`), saffron/copper action color (`#a85532`), dark brown text (`#2b271e`), Playfair Display headlines, and DM Sans body copy. The hero uses large serif typography and an original generated food photograph, optimized as WebP. Its content is illustrative and must not be presented as an actual client dish. Animation should be restrained, respect `prefers-reduced-motion`, and never block forms.
+The visual direction is warm editorial dining: parchment background (`#f7f4ea`), saffron/copper action color (`#a85532`), dark brown text (`#2b271e`), Playfair Display headlines, and DM Sans body copy. The hero uses large serif typography and an original generated food photograph, optimized as WebP. Its content is illustrative and must not be presented as an actual client dish. GSAP ScrollTrigger adds small position shifts to headings, respects `prefers-reduced-motion`, and never dims or blocks form content.
 
 The guest navigation links to Story, Menu, and Visit, with a reservation action. The main page presents story, searchable menu, gallery, booking, contact, and footer. Dish details open in a dialog. The staff page has sign-in, categories, dishes, hours, reservations, inquiries, and gallery controls. A future navigation pass should improve direct access to all guest sections and the staff editor's information hierarchy.
 

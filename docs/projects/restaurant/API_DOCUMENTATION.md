@@ -39,6 +39,7 @@ Staff log in with `POST /api/staff/auth/login` using `email` and `password`. The
 | GET | `/admin/gallery` | List all uploaded images |
 | POST | `/admin/gallery` | Upload PNG, JPEG, or WebP image (multipart `image` and `alt`, 5 MB maximum) |
 | PATCH | `/admin/gallery/:id` | Set image `visible` boolean |
+| POST | `/admin/reservations` | Create a reservation for a guest, applying the same booking rules |
 | GET | `/admin/reservations` | First 100 reservations by start time |
 | PATCH | `/admin/reservations/:id` | Update reservation status |
 | GET | `/admin/inquiries` | Latest 100 inquiries |
@@ -46,7 +47,7 @@ Staff log in with `POST /api/staff/auth/login` using `email` and `password`. The
 
 Staff account administration, password recovery, pagination, production image storage, distributed rate limits, and audit logging are still pending.
 
-The API applies a basic in-memory limit of 60 requests/minute globally and 5 requests/minute to login and inquiry creation, and 10 requests/minute to reservation creation. Production deployments with multiple instances need a shared rate-limit store.
+The API applies a basic in-memory limit of 60 requests/minute globally and 10 requests/minute to login and reservation creation, and 5 requests/minute to inquiry creation. Production deployments with multiple instances need a shared rate-limit store.
 
 ## Staff account administration
 

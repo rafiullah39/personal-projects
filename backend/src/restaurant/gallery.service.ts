@@ -4,7 +4,7 @@ import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { PrismaService } from '../prisma.service';
 
-const uploadDir = resolve(__dirname, '../../../uploads/restaurant');
+const uploadDir = resolve(process.env.RESTAURANT_UPLOAD_DIR ?? resolve(__dirname, '../../../uploads/restaurant'));
 
 function imageType(buffer: Buffer): { extension: string; mimeType: string } | null {
   if (buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) return { extension: 'png', mimeType: 'image/png' };

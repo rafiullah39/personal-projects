@@ -26,3 +26,5 @@
 - Added an optional PostgreSQL demonstration menu seed and guest category filtering; browser tests now cover menu search and dish details.
 - Added staff dish editing and archival with database history preserved.
 - Added concurrent booking capacity coverage and automated desktop/mobile WCAG checks; adjusted text contrast to pass.
+- Added staff-created reservations, configurable gallery storage path, and published Restaurant structured metadata.
+- Added staff menu browser journeys on desktop/mobile and restrained GSAP motion that preserves text contrast.
