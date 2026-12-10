@@ -1,30 +1,30 @@
 # Personal Projects
 
-A portfolio of premium, production-ready full-stack web applications and digital experiences.
-
-This monorepo will hold nine independent commercial websites and a central portfolio. Each product will have its own design and business workflows. The stack is vanilla JavaScript and Vite for the frontend, NestJS and TypeScript for APIs, PostgreSQL and Prisma for persistence, and Playwright, Jest, and Supertest for verification.
+A collection of nine independent full-stack digital products and one portfolio, developed in a single monorepo. The intended stack is vanilla JavaScript, HTML, CSS, and Vite for frontends; NestJS, TypeScript, PostgreSQL, and Prisma for backend services; and Jest, Supertest, and Playwright for verification.
 
 ## Products
 
-| App | Product |
-| --- | --- |
-| `restaurant-website` | Saffron Experience — restaurant |
-| `real-estate-website` | Beyond Properties — real estate |
-| `ecommerce-website` | Urban Experience — ecommerce |
-| `healthcare-website` | Health Beyond Limits — healthcare |
-| `education-website` | Future Campus — education |
-| `hotel-website` | Escape the Ordinary — hospitality |
-| `digital-agency-website` | Creative Universe — agency |
-| `automotive-showroom` | AutoVerse — automotive |
-| `architecture-studio` | Form & Space — architecture |
-| `portfolio` | Personal Projects — collection portfolio |
+| App | Product | Status |
+| --- | --- | --- |
+| `restaurant-website` | Saffron Experience — restaurant | In development |
+| `real-estate-website` | Beyond Properties — real estate | Planned |
+| `ecommerce-website` | Urban Experience — ecommerce | Planned |
+| `healthcare-website` | Health Beyond Limits — healthcare | Planned |
+| `education-website` | Future Campus — education | Planned |
+| `hotel-website` | Escape the Ordinary — hospitality | Planned |
+| `digital-agency-website` | Creative Universe — agency | Planned |
+| `automotive-showroom` | AutoVerse — automotive | Planned |
+| `architecture-studio` | Form & Space — architecture | Planned |
+| `portfolio` | Personal Projects — collection portfolio | Planned |
 
 `apps/` contains the frontends, `backend/` the shared NestJS API, `packages/` reusable code, and `docs/` product and engineering documentation. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for verified progress and [NEXT_TASK.md](NEXT_TASK.md) for the next milestone.
 
-## Development
+## Local development
 
-Development setup and commands will be recorded here as the shared infrastructure milestone is implemented. Secrets belong in local environment files and must never be committed.
+1. Install Node.js 20 or newer and Docker Compose.
+2. Copy `.env.example` to `.env` and set a local PostgreSQL URL. Keep this file out of Git.
+3. Run `docker compose up -d postgres` and `npm install`.
+4. Run `npm run prisma:generate -w @personal-projects/api` and `npm run prisma:migrate -w @personal-projects/api -- --name setup` for a fresh local database. For an existing migration history, use `npx prisma migrate deploy --schema backend/prisma/schema.prisma`.
+5. Start the API with `npm run dev:api` and Saffron with `npm run dev:restaurant` in separate terminals.
 
-## Status
-
-Initial repository structure. Product features are not yet complete; check the progress files for current state.
+The guest site runs on port 3000 and the API on port 4000 by default. The staff page is `/admin.html`. Create an administrator using the instructions in [deployment notes](docs/deployment/README.md). `npm run build`, `npm run test`, and `npm run test:e2e` run the available checks; tests require local PostgreSQL. Saffron is still under development and is not ready for production reservations.

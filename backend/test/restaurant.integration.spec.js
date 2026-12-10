@@ -69,6 +69,8 @@ describe('restaurant API with PostgreSQL', () => {
     await request(server).get('/api/restaurant/admin/reservations').set('Authorization', 'Bearer wrong').expect(401);
     const category = await request(server).post('/api/restaurant/admin/categories').set(staff).send({ name: `Test ${randomUUID()}` }).expect(201);
     testCategoryId = category.body.id;
+    const categories = await request(server).get('/api/restaurant/admin/categories').set(staff).expect(200);
+    expect(categories.body.some((item) => item.id === testCategoryId)).toBe(true);
     const dish = await request(server).post('/api/restaurant/admin/dishes').set(staff).send({ name: 'Test dish', slug: `test-${randomUUID()}`, description: 'A test dish for integration', priceCents: 1200, categoryId: testCategoryId }).expect(201);
     testDishId = dish.body.id;
     const menu = await request(server).get('/api/restaurant/menu?q=Test dish').expect(200);
@@ -91,6 +93,10 @@ describe('restaurant API with PostgreSQL', () => {
     const stored = await db.contactInquiry.findUnique({ where: { id: testInquiryId } });
     expect(stored.message).toContain('private dining');
     await request(server).get('/api/restaurant/admin/inquiries').set(staff).expect(200);
+    const dishes = await request(server).get('/api/restaurant/admin/dishes').set(staff).expect(200);
+    expect(dishes.body.some((item) => item.id === testDishId)).toBe(true);
+    await request(server).post('/api/staff/auth/logout').set(staff).expect(201);
+    await request(server).get('/api/restaurant/admin/inquiries').set(staff).expect(401);
   });
 
   it('validates input, persists a reservation, and enforces slot capacity', async () => {

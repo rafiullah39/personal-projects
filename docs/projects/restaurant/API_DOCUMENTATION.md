@@ -26,6 +26,8 @@ Staff log in with `POST /api/staff/auth/login` using `email` and `password`. The
 
 | Method | Path | Purpose |
 | --- | --- | --- |
+| GET | `/admin/categories` | List categories |
+| GET | `/admin/dishes` | List dishes, including hidden items |
 | POST | `/admin/categories` | Create category (ADMIN only) |
 | POST | `/admin/dishes` | Create dish |
 | PATCH | `/admin/dishes/:id` | Change name, description, price, or availability |
@@ -38,4 +40,6 @@ Staff log in with `POST /api/staff/auth/login` using `email` and `password`. The
 | GET | `/admin/inquiries` | Latest 100 inquiries |
 | PATCH | `/admin/inquiries/:id/resolve` | Mark inquiry resolved |
 
-Staff account administration, password recovery, pagination, production image storage, login rate limits, and audit logging are still pending.
+Staff account administration, password recovery, pagination, production image storage, distributed rate limits, and audit logging are still pending.
+
+The API applies a basic in-memory limit of 60 requests/minute globally and 5 requests/minute to login, inquiry creation, and reservation creation. Production deployments with multiple instances need a shared rate-limit store.

@@ -11,3 +11,4 @@
 - 2026-12-10: Issue a random reservation management token once, store only its SHA-256 hash, and never expose the hash through public responses.
 - 2026-12-10: Replaced the temporary shared staff token with database-backed ADMIN and MANAGER accounts, salted scrypt password hashes, and 12-hour revocable sessions.
 - 2026-12-10: Store gallery files on local disk during development with database metadata and strict image type/size checks; production deployment requires durable object storage.
+- 2026-12-10: Apply in-memory rate limits during development; distributed production rate limits remain a deployment task.

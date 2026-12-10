@@ -3,6 +3,7 @@ import { CreateReservationDto, ManageReservationDto } from './dto';
 import { CreateInquiryDto } from './admin.dto';
 import { PrismaService } from '../prisma.service';
 import { GalleryService } from './gallery.service';
+import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { RestaurantService } from './restaurant.service';
 
@@ -37,6 +38,7 @@ export class RestaurantController {
   hours() { return this.restaurant.hours(); }
 
   @Post('inquiries')
+  @Throttle({ default: { ttl: 60000, limit: 5 } })
   inquire(@Body() input: CreateInquiryDto) { return this.db.contactInquiry.create({ data: input }); }
 
   @Post('reservations/manage')
@@ -46,6 +48,7 @@ export class RestaurantController {
   cancel(@Body() input: ManageReservationDto) { return this.restaurant.cancel(input); }
 
   @Post('reservations')
+  @Throttle({ default: { ttl: 60000, limit: 5 } })
   reserve(@Body() input: CreateReservationDto) {
     return this.restaurant.reserve(input);
   }

@@ -11,6 +11,11 @@ import { StaffGuard } from './staff.guard';
 export class RestaurantAdminController {
   constructor(private readonly db: PrismaService, private readonly gallery: GalleryService) {}
 
+  @Get('categories')
+  categories() { return this.db.menuCategory.findMany({ orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }] }); }
+  @Get('dishes')
+  dishes() { return this.db.dish.findMany({ include: { category: true }, orderBy: { name: 'asc' }, take: 200 }); }
+
   @Post('categories')
   @SetMetadata(STAFF_ROLES, ['ADMIN'])
   createCategory(@Body() input: CreateCategoryDto) {
