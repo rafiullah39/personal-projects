@@ -156,6 +156,128 @@ enum ViewingStatus {
   COMPLETED
 }
 
+enum StoreOrderStatus {
+ PENDING
+ PAID
+ PROCESSING
+ SHIPPED
+ CANCELLED
+ REFUNDED
+}
+enum StorePaymentStatus {
+ UNPAID
+ AUTHORIZED
+ CAPTURED
+ FAILED
+ REFUNDED
+}
+
+model StoreCategory {
+  id String @id @default(cuid())
+  name String @unique
+  slug String @unique
+  description String?
+  sortOrder Int @default(0)
+  active Boolean @default(true)
+  products StoreProduct[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model StoreProduct {
+  id String @id @default(cuid())
+  slug String @unique
+  sku String @unique
+  name String
+  description String
+  priceCents Int
+  compareAtCents Int?
+  stockQuantity Int @default(0)
+  active Boolean @default(false)
+  featured Boolean @default(false)
+  categoryId String
+  category StoreCategory @relation(fields: [categoryId], references: [id])
+  images StoreProductImage[]
+  cartItems StoreCartItem[]
+  orderItems StoreOrderItem[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([active, categoryId, priceCents])
+  @@index([active, featured, createdAt])
+}
+
+model StoreProductImage {
+  id String @id @default(cuid())
+  productId String
+  product StoreProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  fileName String
+  mimeType String
+  alt String
+  sortOrder Int @default(0)
+  createdAt DateTime @default(now())
+  @@index([productId, sortOrder])
+}
+
+model StoreCart {
+  id String @id @default(cuid())
+  tokenHash String @unique
+  items StoreCartItem[]
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+}
+
+model StoreCartItem {
+  id String @id @default(cuid())
+  cartId String
+  cart StoreCart @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId String
+  product StoreProduct @relation(fields: [productId], references: [id])
+  quantity Int
+  @@unique([cartId, productId])
+}
+
+model StoreOrder {
+  id String @id @default(cuid())
+  orderNumber String @unique
+  email String
+  firstName String
+  lastName String
+  phone String?
+  shippingAddress1 String
+  shippingAddress2 String?
+  shippingCity String
+  shippingRegion String?
+  shippingPostalCode String
+  shippingCountryCode String
+  subtotalCents Int
+  shippingCents Int
+  taxCents Int @default(0)
+  totalCents Int
+  status StoreOrderStatus @default(PENDING)
+  paymentStatus StorePaymentStatus @default(UNPAID)
+  paymentProvider String?
+  providerReference String?
+  items StoreOrderItem[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([email, createdAt])
+  @@index([status, createdAt])
+}
+
+model StoreOrderItem {
+  id String @id @default(cuid())
+  orderId String
+  order StoreOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product StoreProduct @relation(fields: [productId], references: [id])
+  skuSnapshot String
+  nameSnapshot String
+  unitPriceCents Int
+  quantity Int
+  lineTotalCents Int
+  @@index([orderId])
+}
+
 model AgentProfile {
   id          String    @id @default(cuid())
   fullName    String

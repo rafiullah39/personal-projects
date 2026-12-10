@@ -39,3 +39,8 @@
 - Added property image upload with signature/size/alt validation, scoped staff access, published-only image delivery, and gallery rendering in public listing cards/details.
 - Documented current Beyond visitor, agent, admin, and deployment workflows; full build and 10 API tests pass, along with 16 desktop/mobile browser checks.
 - Added authenticated photo alt-text editing, cover ordering, and removal; browser journeys verify photo upload and public delivery plus visitor viewing request and staff confirmation on desktop/mobile.
+- Added Urban Experience retail documentation, PostgreSQL catalog/cart/order models, and an initial migration.
+- Built Urban Experience catalog browsing, persistent hashed-token carts, stock-aware checkout, and unpaid order recording with atomic inventory reservations.
+- Added administrator-only catalog, category, inventory, and order endpoints; cancellation of unpaid orders restores inventory.
+- Added original editorial hero art and desktop/mobile shop checkout browser coverage; three store API integration checks pass, including competing inventory reservations.
+- Added administrator product image upload/removal, signature checks, public image delivery, and catalog card rendering; updated the storefront to avoid promising shipping terms before the merchant sets its policy.
