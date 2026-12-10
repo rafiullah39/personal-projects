@@ -6,3 +6,6 @@
 - 2026-12-10: Keep reservation controls disabled until the database transaction and validation path exists, so the UI cannot claim a booking that was never stored.
 - 2026-12-10: User chose to leave the GitHub repository public for now; this supersedes the initial private visibility request.
 - 2026-12-10: Use a provisional 30-guest capacity per half-hour slot until business-specific seating and hours are configured. This rule must be revisited before launch.
+- 2026-12-10: Keep the staff API behind an environment-provided token while account authentication is built. The placeholder token in `.env.example` is intentionally invalid.
+- 2026-12-10: Fail booking when opening hours are not configured; do not accept a reservation for an unknown schedule.
+- 2026-12-10: Issue a random reservation management token once, store only its SHA-256 hash, and never expose the hash through public responses.

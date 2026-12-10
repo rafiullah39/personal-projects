@@ -26,3 +26,7 @@ The frontend has a responsive visual foundation, a database-backed menu view, an
 ## Design direction
 
 Warm parchment, saffron orange, dark brown type, editorial serif headlines, and restrained motion. Photography requires licensed or original assets before launch. Keyboard navigation, readable contrast, and reduced-motion support are required.
+
+## Current implementation notes
+
+The API now provides menu, hours, inquiries, reservations, and token-based guest cancellation. A separate staff page supports category/dish entry, weekly hours, reservation status changes, and inquiry review. Staff access currently uses a single environment token; replace it with role-based accounts before production. See [API_DOCUMENTATION.md](API_DOCUMENTATION.md) for endpoint details. Browser checks cover desktop and mobile rendering, but full business journey tests are still pending.

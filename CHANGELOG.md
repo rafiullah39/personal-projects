@@ -10,3 +10,8 @@
 - Added database-backed menu and reservation APIs with validation and capacity checks.
 - Connected Saffron menu search and reservation form to the API.
 - Added PostgreSQL integration tests for reservation persistence and conflict handling.
+- Added restaurant opening-hours checks in a configurable timezone.
+- Added staff-protected menu, hours, reservation, and inquiry endpoints and a separate staff workspace.
+- Added token-based guest reservation lookup and cancellation without exposing the staff API.
+- Added contact inquiries and matching database migrations.
+- Added Playwright desktop/mobile browser checks; all 4 API/unit and 2 browser checks pass.

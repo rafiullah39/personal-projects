@@ -2,9 +2,10 @@
 
 Updated 2026-12-10.
 
-- GitHub repository: connected and public at `https://github.com/rafiullah39/personal-projects`; user chose to leave it public for now. `main` is the default branch.
-- Shared infrastructure: npm workspaces, local PostgreSQL, NestJS, and Prisma migrations established. Production builds pass.
-- Backend foundation: health endpoint, database-backed restaurant menu read endpoint, and reservation create endpoint implemented. Input validation, a 90-day booking window, and 30 guests per slot are enforced. Authentication, staff authorization, opening hours, and other shared services remain incomplete.
-- Saffron Experience: responsive home foundation, menu search, and reservation form connected to the API. Empty/error states exist. Restaurant milestone B and C remain incomplete; account, admin, inquiry, gallery, detail pages, SEO, and full tests are pending.
-- Tests: health unit test and PostgreSQL-backed restaurant integration tests pass (3 tests). Browser end-to-end, accessibility, and mobile testing remain pending.
+- GitHub repository: connected at `https://github.com/rafiullah39/personal-projects`; user chose public visibility for now. `main` is the default branch.
+- Shared infrastructure: npm workspaces, PostgreSQL Docker service, NestJS, Prisma migrations, and Vite multi-page build established.
+- Saffron API: database-backed public menu, inquiry, reservation creation, token-based reservation lookup/cancellation, and opening-hours read. Booking checks lead time, 90-day window, configured local hours, half-hour slots, and 30-guest slot capacity. Staff-token-protected category/dish CRUD, hours updates, reservation status updates, and inquiry review are present.
+- Saffron frontend: responsive guest page with menu search, booking, reservation management, and inquiry forms; separate staff page for menu, hours, reservations, and inquiries. Staff token stays in page memory.
+- Verification: production build, 4 Jest/Supertest checks against PostgreSQL, and 2 Playwright desktop/mobile checks pass.
+- Saffron remains incomplete: real business details, licensed photography, dish details, gallery/image upload, staff accounts and role-based auth, reservation emails, rate limits, more complete browser journeys, accessibility, and deployment hardening are pending. Do not mark milestones B–F complete.
 - Other nine apps: directory placeholders only.

@@ -1,0 +1,45 @@
+import { BadRequestException, Body, Controller, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { PrismaService } from '../prisma.service';
+import { CreateCategoryDto, CreateDishDto, SetHoursDto, UpdateDishDto, UpdateReservationDto } from './admin.dto';
+import { StaffGuard } from './staff.guard';
+
+@Controller('restaurant/admin')
+@UseGuards(StaffGuard)
+export class RestaurantAdminController {
+  constructor(private readonly db: PrismaService) {}
+
+  @Post('categories')
+  createCategory(@Body() input: CreateCategoryDto) {
+    return this.db.menuCategory.create({ data: input });
+  }
+  @Post('dishes')
+  async createDish(@Body() input: CreateDishDto) {
+    const category = await this.db.menuCategory.findUnique({ where: { id: input.categoryId } });
+    if (!category) throw new BadRequestException('Unknown category.');
+    return this.db.dish.create({ data: input });
+  }
+  @Patch('dishes/:id')
+  updateDish(@Param('id') id: string, @Body() input: UpdateDishDto) {
+    return this.db.dish.update({ where: { id }, data: input });
+  }
+  @Post('hours')
+  setHours(@Body() input: SetHoursDto) {
+    if (!input.closed && (!input.opensAt || !input.closesAt || input.opensAt >= input.closesAt)) {
+      throw new BadRequestException('Open days need valid opening and closing times.');
+    }
+    const data = { opensAt: input.closed ? null : input.opensAt, closesAt: input.closed ? null : input.closesAt, closed: input.closed };
+    return this.db.openingHours.upsert({ where: { dayOfWeek: input.dayOfWeek }, create: { dayOfWeek: input.dayOfWeek, ...data }, update: data });
+  }
+  @Get('reservations')
+  reservations() { return this.db.reservation.findMany({ orderBy: { startsAt: 'asc' }, take: 100, select: { id: true, guestName: true, guestEmail: true, partySize: true, startsAt: true, status: true } }); }
+  @Patch('reservations/:id')
+  updateReservation(@Param('id') id: string, @Body() input: UpdateReservationDto) {
+    return this.db.reservation.update({ where: { id }, data: { status: input.status } });
+  }
+  @Get('inquiries')
+  inquiries() { return this.db.contactInquiry.findMany({ orderBy: { createdAt: 'desc' }, take: 100 }); }
+  @Patch('inquiries/:id/resolve')
+  resolveInquiry(@Param('id') id: string) {
+    return this.db.contactInquiry.update({ where: { id }, data: { resolved: true } });
+  }
+}

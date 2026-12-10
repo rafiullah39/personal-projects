@@ -6,7 +6,8 @@ app.innerHTML = `
   <main id="home"><section class="hero"><div class="hero-copy"><p class="eyebrow">AN INVITATION TO SLOW DOWN · EST. 2024</p><h1>Every meal<br>has a <em>story.</em></h1><p class="hero-intro">Seasonal ingredients. Honest craft. An evening that stays with you long after the last course.</p><div class="hero-actions"><a class="button" href="#reserve">Book your table <span aria-hidden="true">↗</span></a><a class="text-link" href="#menu">Explore the menu <span aria-hidden="true">↓</span></a></div></div><div class="hero-art" role="img" aria-label="Abstract illustration of a plated saffron-colored meal"><div class="plate"><div class="food"><span></span><span></span><span></span></div></div><p class="art-caption">GOOD FOOD. GOOD COMPANY.</p></div><div class="hero-bottom"><span>01 / 03 — THE EXPERIENCE</span><span>SCROLL TO DISCOVER ↓</span></div></section>
   <section id="story" class="story"><p class="eyebrow">THE SAFFRON WAY</p><h2>Made with intention.<br><em>Shared with joy.</em></h2><p>We believe the best moments happen around a table. Our kitchen follows the seasons, honors the ingredients, and makes room for everyone.</p></section>
   <section id="menu" class="menu"><div class="section-heading"><div><p class="eyebrow">FROM OUR KITCHEN</p><h2>A taste of <em>what's in season.</em></h2></div><span>Fresh ingredients. Thoughtful plates.</span></div><div class="menu-tools"><label>Search the menu <input id="menu-search" type="search" placeholder="Search dishes"></label></div><div id="menu-state" class="menu-state" aria-live="polite">Loading the menu…</div></section>
-  <section id="reserve" class="reserve"><p class="eyebrow">YOUR SEAT AWAITS</p><h2>Make an evening <em>of it.</em></h2><p>Choose a time and we’ll save your request immediately.</p><form id="reservation-form" class="reservation-form"><label>Your name<input name="guestName" required minlength="2" maxlength="100" autocomplete="name"></label><label>Email<input name="guestEmail" type="email" required autocomplete="email"></label><label>Party size<input name="partySize" type="number" min="1" max="12" value="2" required></label><label>Date and time<input name="startsAt" type="datetime-local" step="1800" required></label><button type="submit">Request a table ↗</button></form><p id="reservation-state" role="status" aria-live="polite"></p></section>
+  <section id="reserve" class="reserve"><p class="eyebrow">YOUR SEAT AWAITS</p><h2>Make an evening <em>of it.</em></h2><p>Choose a time and we’ll save your request immediately.</p><form id="reservation-form" class="reservation-form"><label>Your name<input name="guestName" required minlength="2" maxlength="100" autocomplete="name"></label><label>Email<input name="guestEmail" type="email" required autocomplete="email"></label><label>Party size<input name="partySize" type="number" min="1" max="12" value="2" required></label><label>Date and time<input name="startsAt" type="datetime-local" step="1800" required></label><button type="submit">Request a table ↗</button></form><p id="reservation-state" role="status" aria-live="polite"></p><div class="manage-booking"><h3>Manage a reservation</h3><p>Enter the private management token you received when booking.</p><form id="manage-form"><label>Management token<input name="token" required minlength="64" maxlength="64" autocomplete="off"></label><button type="submit">Find reservation</button></form><div id="manage-state" role="status" aria-live="polite"></div></div></section>
+  <section class="contact"><p class="eyebrow">GET IN TOUCH</p><h2>Ask us <em>anything.</em></h2><form id="contact-form" class="reservation-form"><label>Your name<input name="name" required minlength="2"></label><label>Email<input name="email" type="email" required></label><label class="message-label">Message<textarea name="message" required minlength="10"></textarea></label><button type="submit">Send inquiry ↗</button></form><p id="contact-state" role="status" aria-live="polite"></p></section>
   <footer id="visit"><div class="footer-brand">SAFFRON <span>EXPERIENCE</span></div><p>Come hungry. Leave with a story.</p><small>© ${new Date().getFullYear()} Saffron Experience</small></footer></main>`;
 
 
@@ -46,9 +47,53 @@ form.addEventListener('submit', async (event) => {
     });
     const result = await response.json();
     if (!response.ok) throw new Error(Array.isArray(result.message) ? result.message.join(' ') : result.message ?? 'Reservation failed.');
-    reservationState.textContent = `Reservation saved. Your reference is ${result.id}. Status: pending.`;
+    reservationState.textContent = `Reservation saved. Reference: ${result.id}. Save this private management token to view or cancel it: ${result.managementToken}`;
+    document.querySelector('#manage-form [name="token"]').value = result.managementToken;
     form.reset();
   } catch (error) {
     reservationState.textContent = error.message || 'Could not save the reservation. Please try again.';
   } finally { button.disabled = false; }
+});
+
+const contactForm = document.querySelector('#contact-form');
+const contactState = document.querySelector('#contact-state');
+contactForm.addEventListener('submit', async (event) => {
+  event.preventDefault(); if (!contactForm.reportValidity()) return;
+  const button = contactForm.querySelector('button'); button.disabled = true; contactState.textContent = 'Sending your inquiry…';
+  try {
+    const response = await fetch(`${api}/api/restaurant/inquiries`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(contactForm))) });
+    const result = await response.json();
+    if (!response.ok) throw new Error(Array.isArray(result.message) ? result.message.join(' ') : result.message ?? 'Could not send inquiry.');
+    contactState.textContent = 'Your inquiry was saved. The restaurant team can review it.'; contactForm.reset();
+  } catch (error) { contactState.textContent = error.message || 'Could not send inquiry. Please try again.'; }
+  finally { button.disabled = false; }
+});
+
+const manageForm = document.querySelector('#manage-form');
+const manageState = document.querySelector('#manage-state');
+manageForm.addEventListener('submit', async (event) => {
+  event.preventDefault(); const token = new FormData(manageForm).get('token').trim();
+  manageState.textContent = 'Finding your reservation…';
+  try {
+    const response = await fetch(`${api}/api/restaurant/reservations/manage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.message ?? 'Reservation not found.');
+    manageState.replaceChildren();
+    const details = document.createElement('p');
+    details.textContent = `${result.guestName}: ${new Date(result.startsAt).toLocaleString()}, ${result.partySize} guests. Status: ${result.status}.`;
+    manageState.append(details);
+    if (result.status === 'PENDING' || result.status === 'CONFIRMED') {
+      const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = 'Cancel this reservation';
+      cancel.addEventListener('click', async () => {
+        if (!window.confirm('Cancel this reservation?')) return;
+        try {
+          const response = await fetch(`${api}/api/restaurant/reservations/cancel`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.message ?? 'Cancellation failed.');
+          details.textContent = 'Reservation cancelled.'; cancel.remove();
+        } catch (error) { details.textContent = error.message || 'Cancellation failed.'; }
+      });
+      manageState.append(cancel);
+    }
+  } catch (error) { manageState.textContent = error.message || 'Could not find the reservation.'; }
 });

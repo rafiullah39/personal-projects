@@ -45,6 +45,7 @@ model Reservation {
   startsAt     DateTime
   status       ReservationStatus @default(PENDING)
   notes        String?
+  managementTokenHash String? @unique
   createdAt    DateTime          @default(now())
   updatedAt    DateTime          @updatedAt
   @@index([startsAt, status])
@@ -57,4 +58,14 @@ model OpeningHours {
   opensAt   String?
   closesAt  String?
   closed    Boolean @default(false)
+}
+
+model ContactInquiry {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  message   String
+  createdAt DateTime @default(now())
+  resolved  Boolean  @default(false)
+  @@index([createdAt])
 }

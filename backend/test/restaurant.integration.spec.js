@@ -1,5 +1,7 @@
 process.env.DATABASE_URL ??= 'postgresql://personal_projects:local_password@localhost:5432/personal_projects?schema=public';
 const request = require('supertest');
+const { randomUUID } = require('node:crypto');
+process.env.RESTAURANT_STAFF_TOKEN = 'integration-only-secret-token-1234567890';
 const { NestFactory } = require('@nestjs/core');
 const { ValidationPipe } = require('@nestjs/common');
 const { PrismaClient } = require('@prisma/client');
@@ -8,6 +10,11 @@ const { AppModule } = require('../dist/app.module.js');
 let app;
 const db = new PrismaClient();
 const created = [];
+let savedHours;
+let testWeekday;
+let testCategoryId;
+let testDishId;
+let testInquiryId;
 
 beforeAll(async () => {
   app = await NestFactory.create(AppModule, { logger: false });
@@ -17,7 +24,14 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  if (testDishId) await db.dish.delete({ where: { id: testDishId } });
+  if (testCategoryId) await db.menuCategory.delete({ where: { id: testCategoryId } });
+  if (testInquiryId) await db.contactInquiry.delete({ where: { id: testInquiryId } });
   await db.reservation.deleteMany({ where: { id: { in: created } } });
+  if (testWeekday !== undefined) {
+    if (savedHours) await db.openingHours.update({ where: { dayOfWeek: testWeekday }, data: { opensAt: savedHours.opensAt, closesAt: savedHours.closesAt, closed: savedHours.closed } });
+    else await db.openingHours.delete({ where: { dayOfWeek: testWeekday } });
+  }
   await db.$disconnect();
   await app.close();
 });
@@ -28,17 +42,54 @@ describe('restaurant API with PostgreSQL', () => {
     expect(Array.isArray(response.body)).toBe(true);
   });
 
+  it('protects staff data and persists menu and inquiry records', async () => {
+    const server = app.getHttpServer();
+    const staff = { Authorization: `Bearer ${process.env.RESTAURANT_STAFF_TOKEN}` };
+    await request(server).get('/api/restaurant/admin/reservations').expect(401);
+    await request(server).get('/api/restaurant/admin/reservations').set('Authorization', 'Bearer wrong').expect(401);
+    const category = await request(server).post('/api/restaurant/admin/categories').set(staff).send({ name: `Test ${randomUUID()}` }).expect(201);
+    testCategoryId = category.body.id;
+    const dish = await request(server).post('/api/restaurant/admin/dishes').set(staff).send({ name: 'Test dish', slug: `test-${randomUUID()}`, description: 'A test dish for integration', priceCents: 1200, categoryId: testCategoryId }).expect(201);
+    testDishId = dish.body.id;
+    const menu = await request(server).get('/api/restaurant/menu?q=Test dish').expect(200);
+    expect(menu.body.some((item) => item.id === testDishId)).toBe(true);
+    await request(server).patch(`/api/restaurant/admin/dishes/${testDishId}`).set(staff).send({ available: false }).expect(200);
+    const hidden = await request(server).get('/api/restaurant/menu?q=Test dish').expect(200);
+    expect(hidden.body.some((item) => item.id === testDishId)).toBe(false);
+    const inquiry = await request(server).post('/api/restaurant/inquiries').send({ name: 'Guest', email: 'guest@example.com', message: 'Could you tell me about private dining?' }).expect(201);
+    testInquiryId = inquiry.body.id;
+    const stored = await db.contactInquiry.findUnique({ where: { id: testInquiryId } });
+    expect(stored.message).toContain('private dining');
+    await request(server).get('/api/restaurant/admin/inquiries').set(staff).expect(200);
+  });
+
   it('validates input, persists a reservation, and enforces slot capacity', async () => {
     const date = new Date(Date.now() + 45 * 24 * 60 * 60 * 1000);
     date.setUTCHours(18, 0, 0, 0);
+    testWeekday = date.getUTCDay();
+    savedHours = await db.openingHours.findUnique({ where: { dayOfWeek: testWeekday } });
+    await db.openingHours.upsert({ where: { dayOfWeek: testWeekday }, update: { opensAt: '17:00', closesAt: '22:00', closed: false }, create: { dayOfWeek: testWeekday, opensAt: '17:00', closesAt: '22:00' } });
+    const hoursResponse = await request(app.getHttpServer()).get('/api/restaurant/hours').expect(200);
+    expect(hoursResponse.body.some((row) => row.dayOfWeek === testWeekday)).toBe(true);
     const input = { guestName: 'Integration Guest', guestEmail: 'test@example.com', partySize: 12, startsAt: date.toISOString() };
     await request(app.getHttpServer()).post('/api/restaurant/reservations').send({ ...input, partySize: 0 }).expect(400);
+    await request(app.getHttpServer()).post('/api/restaurant/reservations').send({ ...input, startsAt: new Date(date.getTime() - 2 * 60 * 60 * 1000).toISOString() }).expect(400);
+    let managementToken;
     for (let i = 0; i < 2; i++) {
       const response = await request(app.getHttpServer()).post('/api/restaurant/reservations').send(input).expect(201);
       created.push(response.body.id);
+      if (i === 0) managementToken = response.body.managementToken;
+      expect(response.body.managementToken).toHaveLength(64);
+      expect(response.body.managementTokenHash).toBeUndefined();
       const row = await db.reservation.findUnique({ where: { id: response.body.id } });
       expect(row).toMatchObject({ guestName: input.guestName, partySize: 12, status: 'PENDING' });
     }
     await request(app.getHttpServer()).post('/api/restaurant/reservations').send(input).expect(409);
+    await request(app.getHttpServer()).post('/api/restaurant/reservations/manage').send({ token: '0'.repeat(64) }).expect(404);
+    const managed = await request(app.getHttpServer()).post('/api/restaurant/reservations/manage').send({ token: managementToken }).expect(201);
+    expect(managed.body.id).toBe(created[0]);
+    await request(app.getHttpServer()).post('/api/restaurant/reservations/cancel').send({ token: managementToken }).expect(201);
+    const cancelled = await db.reservation.findUnique({ where: { id: created[0] } });
+    expect(cancelled.status).toBe('CANCELLED');
   });
 });

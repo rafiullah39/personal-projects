@@ -2,6 +2,8 @@ import { Controller, Get, Module } from '@nestjs/common';
 import { PrismaService } from './prisma.service';
 import { RestaurantController } from './restaurant/restaurant.controller';
 import { RestaurantService } from './restaurant/restaurant.service';
+import { RestaurantAdminController } from './restaurant/admin.controller';
+import { StaffGuard } from './restaurant/staff.guard';
 
 @Controller('health')
 export class HealthController {
@@ -9,5 +11,5 @@ export class HealthController {
   check() { return { status: 'ok' }; }
 }
 
-@Module({ controllers: [HealthController, RestaurantController], providers: [PrismaService, RestaurantService] })
+@Module({ controllers: [HealthController, RestaurantController, RestaurantAdminController], providers: [PrismaService, RestaurantService, StaffGuard] })
 export class AppModule {}

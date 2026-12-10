@@ -8,3 +8,7 @@ export class CreateReservationDto {
   @IsISO8601({ strict: true }) startsAt!: string;
   @IsOptional() @IsString() @Length(0, 500) notes?: string;
 }
+
+export class ManageReservationDto {
+  @IsString() @Length(64, 64) token!: string;
+}
