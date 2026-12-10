@@ -1,9 +1,23 @@
-import { BadRequestException, Body, Controller, Get, Param, Patch, Post, Put, Req, SetMetadata, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, NotFoundException, Param, Patch, Post, Put, Req, Res, SetMetadata, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { Prisma, PropertyStatus, StaffRole } from '@prisma/client';
 import { Request } from 'express';
 import { StaffGuard, STAFF_ROLES } from '../restaurant/staff.guard';
 import { PrismaService } from '../prisma.service';
 import { AgentProfileDto, LeadStatusDto, PropertyUpsertDto, ViewingStatusDto } from './real-estate-admin.dto';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { Response } from 'express';
+
+const propertyUploadDir = resolve(process.env.REALESTATE_UPLOAD_DIR ?? resolve(__dirname, '../../../uploads/real-estate'));
+
+function sniffImage(bytes: Buffer) {
+  if (bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) return { ext: 'png', mime: 'image/png' };
+  if (bytes.subarray(0, 3).equals(Buffer.from([255, 216, 255]))) return { ext: 'jpg', mime: 'image/jpeg' };
+  if (bytes.subarray(0, 4).toString() === 'RIFF' && bytes.subarray(8, 12).toString() === 'WEBP') return { ext: 'webp', mime: 'image/webp' };
+  return null;
+}
 
 type StaffRequest = Request & { staffUser: { id: string; role: StaffRole } };
 
@@ -48,6 +62,49 @@ export class RealEstateAdminController {
     if (input.agentId && staff.staffUser.role !== 'ADMIN') throw new BadRequestException('Agents cannot assign a different owner.');
     if (agentId) { const agent = await this.db.agentProfile.findUnique({ where: { id: agentId } }); if (!agent || !agent.active) throw new BadRequestException('Choose an active agent profile.'); }
     return this.db.property.update({ where: { id }, data: this.propertyData(input, current.slug, agentId) });
+  }
+
+  @Get('properties/:id')
+  async adminProperty(@Req() staff: StaffRequest, @Param('id') id: string) {
+    const owner = await this.ownerScope(staff);
+    const property = await this.db.property.findFirst({ where: { id, ...owner }, include: { images: { orderBy: { sortOrder: 'asc' } } } });
+    if (!property) throw new NotFoundException('Property not found in your portfolio.');
+    return property;
+  }
+
+  @Post('properties/:id/images')
+  @UseInterceptors(FileInterceptor('image', { limits: { fileSize: 8 * 1024 * 1024 }, storage: require('multer').memoryStorage() }))
+  async uploadImage(@Req() staff: StaffRequest, @Param('id') id: string, @UploadedFile() image: Express.Multer.File, @Body('alt') alt: string) {
+    const owner = await this.ownerScope(staff); const property = staff.staffUser.role === 'ADMIN' ? await this.db.property.findUnique({ where: { id } }) : await this.db.property.findFirst({ where: { id, ...owner } });
+    if (!property) throw new BadRequestException('Property not found in your portfolio.');
+    if (!image?.buffer || image.size > 8 * 1024 * 1024) throw new BadRequestException('Choose an image up to 8 MB.');
+    if (!alt || alt.trim().length < 3 || alt.trim().length > 160) throw new BadRequestException('Image description must be 3–160 characters.');
+    const type = sniffImage(image.buffer); if (!type) throw new BadRequestException('Only PNG, JPEG, and WebP images are supported.');
+    await mkdir(propertyUploadDir, { recursive: true });
+    const fileName = `${randomUUID()}.${type.ext}`; await writeFile(resolve(propertyUploadDir, fileName), image.buffer, { flag: 'wx' });
+    try {
+      const count = await this.db.propertyImage.count({ where: { propertyId: id } });
+      if (count >= 30) throw new BadRequestException('A listing can have up to 30 images.');
+      return await this.db.propertyImage.create({ data: { propertyId: id, fileName, mimeType: type.mime, alt: alt.trim(), sortOrder: count } });
+    } catch (error) { await unlink(resolve(propertyUploadDir, fileName)); throw error; }
+  }
+
+  @Patch('properties/:id/images/:imageId')
+  async updateImage(@Req() staff: StaffRequest, @Param('id') id: string, @Param('imageId') imageId: string, @Body('alt') alt: string) {
+    const owner = await this.ownerScope(staff); const row = await this.db.propertyImage.findFirst({ where: { id: imageId, propertyId: id, property: owner } });
+    if (!row) throw new BadRequestException('Image not found in your portfolio.');
+    if (typeof alt !== 'string' || alt.trim().length < 3 || alt.trim().length > 160) throw new BadRequestException('Image description must be 3–160 characters.');
+    return this.db.propertyImage.update({ where: { id: imageId }, data: { alt: alt.trim() } });
+  }
+
+  @Post('properties/:id/images/:imageId/cover')
+  async setCover(@Req() staff: StaffRequest, @Param('id') id: string, @Param('imageId') imageId: string) {
+    const owner = await this.ownerScope(staff); const row = await this.db.propertyImage.findFirst({ where: { id: imageId, propertyId: id, property: owner } });
+    if (!row) throw new BadRequestException('Image not found in your portfolio.');
+    const current = await this.db.propertyImage.findFirst({ where: { propertyId: id }, orderBy: { sortOrder: 'asc' } });
+    if (current) await this.db.propertyImage.update({ where: { id: current.id }, data: { sortOrder: row.sortOrder } });
+    await this.db.propertyImage.update({ where: { id: row.id }, data: { sortOrder: 0 } });
+    return { coverImageId: row.id };
   }
 
   @Get('inquiries')

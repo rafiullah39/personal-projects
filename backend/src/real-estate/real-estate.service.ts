@@ -4,6 +4,10 @@ import { PrismaService } from '../prisma.service';
 import { ListPropertiesDto } from './list-properties.dto';
 import { PropertyInquiryDto, ViewingRequestDto } from './property-lead.dto';
 import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+
+const propertyUploadDir = resolve(process.env.REALESTATE_UPLOAD_DIR ?? resolve(__dirname, '../../../uploads/real-estate'));
 
 @Injectable()
 export class RealEstateService {
@@ -31,12 +35,20 @@ export class RealEstateService {
   }
 
   async detail(slug: string) {
-    const row = await this.db.property.findFirst({ where: { slug, status: 'ACTIVE' }, include: { images: { orderBy: { sortOrder: 'asc' }, select: { id: true, alt: true } }, agent: { select: { id: true, fullName: true, bio: true, avatarUrl: true, email: true, phone: true } } } });
+    const row = await this.db.property.findFirst({ where: { slug, status: 'ACTIVE' }, include: { images: { orderBy: { sortOrder: 'asc' }, select: { id: true, alt: true, fileName: true } }, agent: { select: { id: true, fullName: true, bio: true, avatarUrl: true, email: true, phone: true } } } });
     if (!row) throw new NotFoundException('Property not found.');
+    row.images = row.images.map((image) => ({ ...image, url: `/api/real-estate/properties/${row.id}/images/${image.id}/file` }));
     return row;
   }
 
   agents() { return this.db.agentProfile.findMany({ where: { active: true }, select: { id: true, fullName: true, bio: true, avatarUrl: true, email: true, phone: true }, orderBy: { fullName: 'asc' } }); }
+
+  async publicImage(propertyId: string, imageId: string) {
+    const image = await this.db.propertyImage.findFirst({ where: { id: imageId, propertyId, property: { status: 'ACTIVE' } } });
+    if (!image) throw new NotFoundException('Image not found.');
+    try { return { bytes: await readFile(resolve(propertyUploadDir, image.fileName)), mimeType: image.mimeType }; }
+    catch { throw new NotFoundException('Image file is unavailable.'); }
+  }
 
   private async activeProperty(slug: string) {
     const property = await this.db.property.findFirst({ where: { slug, status: 'ACTIVE' }, select: { id: true } });

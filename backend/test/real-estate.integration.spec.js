@@ -1,6 +1,10 @@
 process.env.DATABASE_URL ??= 'postgresql://personal_projects:local_password@localhost:5432/personal_projects?schema=public';
 const request = require('supertest');
 const { randomUUID, randomBytes, scryptSync } = require('node:crypto');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+process.env.REALESTATE_UPLOAD_DIR ??= fs.mkdtempSync(path.join(os.tmpdir(), 'real-estate-uploads-'));
 const { NestFactory } = require('@nestjs/core');
 const { ValidationPipe } = require('@nestjs/common');
 const { PrismaClient } = require('@prisma/client');
@@ -102,5 +106,24 @@ describe('real estate listing API', () => {
     expect((await db.viewingAppointment.findUnique({ where: { id: appointment.id } })).status).toBe('CONFIRMED');
     await db.propertyInquiry.delete({ where: { id: inquiry.id } }); await db.viewingAppointment.delete({ where: { id: appointment.id } });
     await db.property.delete({ where: { id: created.body.id } });
+  });
+
+  it('accepts verified property images and serves them only for published listings', async () => {
+    const server = app.getHttpServer(); const auth = { Authorization: `Bearer ${staffToken}` };
+    const agentListing = await request(server).post('/api/real-estate/admin/properties').set(auth).send({ title: `Photo Test Listing ${randomUUID().slice(0, 6)}`, description: 'A temporary image upload integration test listing.', price: '240000', propertyType: 'APARTMENT', listingType: 'SALE', status: 'DRAFT', location: 'Test Lane', city: 'Testville', countryCode: 'US' }).expect(201);
+    const created = agentListing.body;
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jg2sAAAAASUVORK5CYII=', 'base64');
+    await request(server).post(`/api/real-estate/admin/properties/${created.id}/images`).set(auth).attach('image', Buffer.from('not image'), { filename: 'fake.png', contentType: 'image/png' }).field('alt', 'A fake image').expect(400);
+    const imageResponse = await request(server).post(`/api/real-estate/admin/properties/${created.id}/images`).set(auth).attach('image', png, { filename: 'cover.png', contentType: 'image/png' }).field('alt', 'A sample property facade');
+    if (imageResponse.status !== 201) throw new Error(`Image upload failed ${imageResponse.status}: ${JSON.stringify(imageResponse.body)}`);
+    const image = imageResponse;
+    await request(server).get(`/api/real-estate/properties/${created.id}/images/${image.body.id}/file`).expect(404);
+    await db.property.update({ where: { id: created.id }, data: { status: 'ACTIVE' } });
+    const detail = await request(server).get(`/api/real-estate/properties/${created.slug}`).expect(200);
+    expect(detail.body.images[0].url).toContain(image.body.id);
+    const file = await request(server).get(detail.body.images[0].url).expect(200);
+    expect(file.headers['content-type']).toContain('image/png');
+    expect(Buffer.from(file.body).subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))).toBe(true);
+    await db.propertyImage.deleteMany({ where: { propertyId: created.id } }); await db.property.delete({ where: { id: created.id } });
   });
 });

@@ -36,3 +36,5 @@
 - Added Beyond desktop/mobile Playwright journeys for search, inquiry, and viewing persistence; all 14 monorepo browser checks pass.
 - Added persisted visitor favorites using hashed browser keys, API validation, isolation tests, and desktop/mobile reload checks.
 - Added a protected Beyond agent workspace, explicit staff-to-agent linking, scoped property creation/editing, and inquiry/viewing status management; verified with API and browser coverage.
+- Added property image upload with signature/size/alt validation, scoped staff access, published-only image delivery, and gallery rendering in public listing cards/details.
+- Documented current Beyond visitor, agent, admin, and deployment workflows; full build and 10 API tests pass, along with 16 desktop/mobile browser checks.

@@ -23,7 +23,9 @@ async function loadProperties(reset = true) {
     if (!response.ok) throw new Error(Array.isArray(body.message) ? body.message.join(' ') : body.message ?? 'Search failed.');
     for (const property of body.items) {
       const card = document.createElement('article'); card.className = 'property-card';
-      const visual = document.createElement('div'); visual.className = 'card-visual'; visual.textContent = 'PROPERTY DETAILS';
+      const visual = document.createElement('div'); visual.className = 'card-visual';
+      if (property.images?.[0]) { const photo = document.createElement('img'); photo.src = `${api}/api/real-estate/properties/${encodeURIComponent(property.id)}/images/${encodeURIComponent(property.images[0].id)}/file`; photo.alt = property.images[0].alt; photo.loading = 'lazy'; visual.append(photo); }
+      else visual.textContent = 'PROPERTY DETAILS';
       const text = document.createElement('div'); text.className = 'card-text';
       const label = document.createElement('p'); label.className = 'overline dark'; label.textContent = `${property.propertyType} · ${property.listingType}`;
       const title = document.createElement('h3'); title.textContent = property.title;
@@ -76,7 +78,9 @@ grid.addEventListener('click', async (event) => {
       const state = document.createElement('p'); state.className = 'form-state'; state.setAttribute('role', 'status'); state.setAttribute('aria-live', 'polite');
       leadForm.append(submit, state); return leadForm;
     };
-    detail.append(heading, location, price, description, specs, agent, makeLeadForm('inquiries'), makeLeadForm('viewings'));
+    const photos = document.createElement('div'); photos.className = 'property-photos';
+    for (const image of property.images) { const photo = document.createElement('img'); photo.src = `${api}${image.url}`; photo.alt = image.alt; photo.loading = 'lazy'; photos.append(photo); }
+    detail.append(photos, heading, location, price, description, specs, agent, makeLeadForm('inquiries'), makeLeadForm('viewings'));
   } catch (error) { detail.textContent = error.message; }
 });
 document.querySelector('#close-property').addEventListener('click', () => dialog.close());
