@@ -1224,3 +1224,16 @@ model ArchitectureConsultationSlot {
   @@unique([startsAt, endsAt])
   @@index([active, startsAt])
 }
+
+model PortfolioInquiry {
+  id           String   @id @default(cuid())
+  name         String
+  email        String
+  organization String?
+  subject      String
+  message      String
+  status       String   @default("NEW")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  @@index([status, createdAt])
+}

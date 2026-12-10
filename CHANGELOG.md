@@ -2,6 +2,8 @@
 
 ## 2026-12-10
 
+- Began the Personal Projects portfolio: authored nine honest case studies and interface studies, created its ten-document product package, and added a PostgreSQL-backed inquiry endpoint with throttling. Desktop browser journeys and inquiry persistence pass; contrast/accessibility cleanup and mobile verification remain open.
+
 - Initialized the local `main` branch and monorepo directories.
 - Added repository overview, ignore rules, and continuity files.
 - Added npm workspaces, local PostgreSQL Compose configuration, NestJS skeleton, and preliminary Prisma restaurant models.
